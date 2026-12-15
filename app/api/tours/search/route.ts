@@ -1,131 +1,88 @@
 import { NextRequest, NextResponse } from "next/server"
-import { supabase } from "@/lib/supabase"
+import { getDb, normalizeTourRow } from "@/lib/db"
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
-    const query = searchParams.get('q')
-    const limit = parseInt(searchParams.get('limit') || '8')
-    
+    const query = searchParams.get("q")
+    const limit = Math.min(Math.max(parseInt(searchParams.get("limit") || "8", 10) || 8, 1), 50)
+
     if (!query || query.trim().length < 2) {
       return NextResponse.json([])
     }
 
     const searchTerm = query.trim().toLowerCase()
-    
-    // Buscar tours com texto similar usando ilike (case-insensitive)
-    const { data: tours, error } = await supabase
-      .from('tours')
-      .select(`
-        id,
-        name,
-        description,
-        short_description,
-        price,
-        duration,
-        category,
-        image_url,
-        is_featured,
-        is_promotion,
-        promotion_price,
-        is_active,
-        slug,
-        created_at
-      `)
-      .eq('is_active', true)
-      .or(`
-        name.ilike.%${searchTerm}%,
-        category.ilike.%${searchTerm}%,
-        description.ilike.%${searchTerm}%,
-        short_description.ilike.%${searchTerm}%
-      `)
-      .order('is_featured', { ascending: false })
-      .order('name')
-      .limit(limit)
+    const pattern = `%${searchTerm}%`
+    const sql = getDb()
 
-    if (error) {
-      console.error('Erro ao buscar tours:', error)
-      return NextResponse.json(
-        { error: 'Erro interno do servidor' },
-        { status: 500 }
-      )
-    }
+    const rows = await sql`
+      SELECT
+        id, name, description, short_description, price, duration,
+        category, image_url, is_featured, is_promotion, promotion_price,
+        is_active, slug, created_at
+      FROM tours
+      WHERE is_active IS NOT FALSE
+        AND (
+          name ILIKE ${pattern}
+          OR category ILIKE ${pattern}
+          OR description ILIKE ${pattern}
+          OR COALESCE(short_description, '') ILIKE ${pattern}
+        )
+      ORDER BY is_featured DESC, name ASC
+      LIMIT ${limit}
+    `
 
-    // Ordenar resultados por relevância
+    const tours = rows.map((row) => normalizeTourRow(row))
+
     const sortedTours = tours.sort((a, b) => {
-      // Priorizar correspondências exatas no nome
       const aNameMatch = a.name.toLowerCase().includes(searchTerm)
       const bNameMatch = b.name.toLowerCase().includes(searchTerm)
-      
+
       if (aNameMatch && !bNameMatch) return -1
       if (!aNameMatch && bNameMatch) return 1
-      
-      // Priorizar tours em destaque
+
       if (a.is_featured && !b.is_featured) return -1
       if (!a.is_featured && b.is_featured) return 1
-      
-      // Priorizar tours em promoção
+
       if (a.is_promotion && !b.is_promotion) return -1
       if (!a.is_promotion && b.is_promotion) return 1
-      
-      // Ordenar por nome
+
       return a.name.localeCompare(b.name)
     })
 
     return NextResponse.json(sortedTours)
   } catch (error) {
-    console.error('Erro na API de busca:', error)
+    console.error("Erro na API de busca (Neon):", error)
     return NextResponse.json(
-      { error: 'Erro interno do servidor' },
-      { status: 500 }
+      { error: "Erro interno do servidor" },
+      { status: 500 },
     )
   }
 }
 
-// Endpoint para sugestões populares (quando não há query)
 export async function POST(request: NextRequest) {
   try {
-    const { limit = 6 } = await request.json()
-    
-    // Buscar tours em destaque ou mais populares
-    const { data: tours, error } = await supabase
-      .from('tours')
-      .select(`
-        id,
-        name,
-        description,
-        short_description,
-        price,
-        duration,
-        category,
-        image_url,
-        is_featured,
-        is_promotion,
-        promotion_price,
-        is_active,
-        slug,
-        created_at
-      `)
-      .eq('is_active', true)
-      .order('is_featured', { ascending: false })
-      .order('is_promotion', { ascending: false })
-      .order('name')
-      .limit(limit)
+    const body = await request.json().catch(() => ({}))
+    const limit = Math.min(Math.max(Number(body.limit) || 6, 1), 24)
+    const sql = getDb()
 
-    if (error) {
-      console.error('Erro ao buscar sugestões:', error)
-      return NextResponse.json(
-        { error: 'Erro interno do servidor' },
-        { status: 500 }
-      )
-    }
+    const rows = await sql`
+      SELECT
+        id, name, description, short_description, price, duration,
+        category, image_url, is_featured, is_promotion, promotion_price,
+        is_active, slug, created_at
+      FROM tours
+      WHERE is_active IS NOT FALSE
+      ORDER BY is_featured DESC, is_promotion DESC, name ASC
+      LIMIT ${limit}
+    `
 
-    return NextResponse.json(tours)
+    return NextResponse.json(rows.map((row) => normalizeTourRow(row)))
   } catch (error) {
-    console.error('Erro na API de sugestões:', error)
+    console.error("Erro na API de sugestões (Neon):", error)
     return NextResponse.json(
-      { error: 'Erro interno do servidor' },
-      { status: 500 }
+      { error: "Erro interno do servidor" },
+      { status: 500 },
     )
   }
 }

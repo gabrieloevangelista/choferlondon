@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
-import { signOut } from '@/lib/supabase-auth'
+import { signOut } from '@/lib/admin-auth'
 
 export async function POST() {
   try {

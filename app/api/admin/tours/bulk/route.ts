@@ -1,133 +1,127 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { getAuthenticatedUser } from '@/lib/supabase-auth'
-import { supabase } from '@/lib/supabase'
+import { NextRequest, NextResponse } from "next/server"
+import { getAuthenticatedUser } from "@/lib/admin-auth"
+import { getDb } from "@/lib/db"
 
-type BulkAction = 'activate' | 'deactivate' | 'feature' | 'unfeature' | 'promote' | 'unpromote' | 'delete'
+type BulkAction =
+  | "activate"
+  | "deactivate"
+  | "feature"
+  | "unfeature"
+  | "promote"
+  | "unpromote"
+  | "delete"
 
 export async function POST(request: NextRequest) {
   try {
-    // Verificar autenticação
     const user = await getAuthenticatedUser()
     if (!user) {
-      return NextResponse.json(
-        { error: 'Não autorizado' },
-        { status: 401 }
-      )
+      return NextResponse.json({ error: "Não autorizado" }, { status: 401 })
     }
 
-    const { action, tourIds }: { action: BulkAction; tourIds: string[] } = await request.json()
+    const { action, tourIds }: { action: BulkAction; tourIds: string[] } =
+      await request.json()
 
     if (!action || !tourIds || !Array.isArray(tourIds) || tourIds.length === 0) {
       return NextResponse.json(
-        { error: 'Ação e IDs dos tours são obrigatórios' },
-        { status: 400 }
+        { error: "Ação e IDs dos tours são obrigatórios" },
+        { status: 400 },
       )
     }
 
-    const validActions: BulkAction[] = ['activate', 'deactivate', 'feature', 'unfeature', 'promote', 'unpromote', 'delete']
+    const validActions: BulkAction[] = [
+      "activate",
+      "deactivate",
+      "feature",
+      "unfeature",
+      "promote",
+      "unpromote",
+      "delete",
+    ]
     if (!validActions.includes(action)) {
-      return NextResponse.json(
-        { error: 'Ação inválida' },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: "Ação inválida" }, { status: 400 })
     }
 
-    let updateData: any = {
-      updated_at: new Date().toISOString()
-    }
+    const sql = getDb()
 
-    // Definir dados de atualização baseado na ação
-    switch (action) {
-      case 'activate':
-        updateData.is_active = true
-        break
-      case 'deactivate':
-        updateData.is_active = false
-        break
-      case 'feature':
-        updateData.is_featured = true
-        break
-      case 'unfeature':
-        updateData.is_featured = false
-        break
-      case 'promote':
-        updateData.is_promotion = true
-        break
-      case 'unpromote':
-        updateData.is_promotion = false
-        updateData.promotion_price = null
-        break
-      case 'delete':
-        // Para exclusão, verificar se há reservas
-        const { data: bookings } = await supabase
-          .from('bookings')
-          .select('id')
-          .in('tour_id', tourIds)
-          .limit(1)
-
-        if (bookings && bookings.length > 0) {
-          return NextResponse.json(
-            { error: 'Não é possível excluir tours que possuem reservas' },
-            { status: 400 }
-          )
-        }
-
-        // Excluir tours
-        const { error: deleteError } = await supabase
-          .from('tours')
-          .delete()
-          .in('id', tourIds)
-
-        if (deleteError) {
-          console.error('Erro ao excluir tours:', deleteError)
-          return NextResponse.json(
-            { error: 'Erro ao excluir tours' },
-            { status: 500 }
-          )
-        }
-
-        return NextResponse.json({
-          message: `${tourIds.length} tour(s) excluído(s) com sucesso`,
-          affected: tourIds.length
-        })
-    }
-
-    // Para ações de atualização
-    if (action !== 'delete') {
-      const { data, error } = await supabase
-        .from('tours')
-        .update(updateData)
-        .in('id', tourIds)
-        .select('id')
-
-      if (error) {
-        console.error('Erro ao atualizar tours:', error)
+    if (action === "delete") {
+      const bookings = await sql`
+        SELECT id FROM appointments WHERE tour_id = ANY(${tourIds}::uuid[]) LIMIT 1
+      `
+      if (bookings.length > 0) {
         return NextResponse.json(
-          { error: 'Erro ao atualizar tours' },
-          { status: 500 }
+          { error: "Não é possível excluir tours que possuem reservas" },
+          { status: 400 },
         )
       }
 
-      const actionMessages = {
-        activate: 'ativado(s)',
-        deactivate: 'desativado(s)',
-        feature: 'destacado(s)',
-        unfeature: 'removido(s) dos destaques',
-        promote: 'promovido(s)',
-        unpromote: 'removido(s) das promoções'
-      }
+      await sql`
+        DELETE FROM tours WHERE id = ANY(${tourIds}::uuid[])
+      `
 
       return NextResponse.json({
-        message: `${data?.length || 0} tour(s) ${actionMessages[action]} com sucesso`,
-        affected: data?.length || 0
+        message: `${tourIds.length} tour(s) excluído(s) com sucesso`,
+        affected: tourIds.length,
       })
     }
 
+    let updated: Record<string, unknown>[] = []
+    switch (action) {
+      case "activate":
+        updated = await sql`
+          UPDATE tours SET is_active = true, updated_at = NOW()
+          WHERE id = ANY(${tourIds}::uuid[]) RETURNING id
+        `
+        break
+      case "deactivate":
+        updated = await sql`
+          UPDATE tours SET is_active = false, updated_at = NOW()
+          WHERE id = ANY(${tourIds}::uuid[]) RETURNING id
+        `
+        break
+      case "feature":
+        updated = await sql`
+          UPDATE tours SET is_featured = true, updated_at = NOW()
+          WHERE id = ANY(${tourIds}::uuid[]) RETURNING id
+        `
+        break
+      case "unfeature":
+        updated = await sql`
+          UPDATE tours SET is_featured = false, updated_at = NOW()
+          WHERE id = ANY(${tourIds}::uuid[]) RETURNING id
+        `
+        break
+      case "promote":
+        updated = await sql`
+          UPDATE tours SET is_promotion = true, updated_at = NOW()
+          WHERE id = ANY(${tourIds}::uuid[]) RETURNING id
+        `
+        break
+      case "unpromote":
+        updated = await sql`
+          UPDATE tours SET is_promotion = false, promotion_price = NULL, updated_at = NOW()
+          WHERE id = ANY(${tourIds}::uuid[]) RETURNING id
+        `
+        break
+    }
+
+    const actionMessages: Record<Exclude<BulkAction, "delete">, string> = {
+      activate: "ativado(s)",
+      deactivate: "desativado(s)",
+      feature: "destacado(s)",
+      unfeature: "removido(s) dos destaques",
+      promote: "promovido(s)",
+      unpromote: "removido(s) das promoções",
+    }
+
+    return NextResponse.json({
+      message: `${updated.length} tour(s) ${actionMessages[action]} com sucesso`,
+      affected: updated.length,
+    })
   } catch (error) {
-    console.error('Erro na ação em massa:', error)
+    console.error("Erro na ação em massa (admin Neon):", error)
     return NextResponse.json(
-      { error: 'Erro interno do servidor' },
-      { status: 500 }
+      { error: "Erro interno do servidor" },
+      { status: 500 },
     )
   }
 }

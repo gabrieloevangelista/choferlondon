@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { isAuthenticated } from './lib/supabase-auth'
+import { isAuthenticated } from './lib/admin-auth'
 
 export function middleware(request: NextRequest) {
   // Verificar se a rota é administrativa

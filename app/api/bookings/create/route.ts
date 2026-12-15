@@ -1,37 +1,58 @@
-
 import { NextResponse } from "next/server"
-import { createBooking } from '@/services/tour-service'
+import { getDb } from "@/lib/db"
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export async function POST(request: Request) {
   try {
     const bookingData = await request.json()
+    const sql = getDb()
 
-    // Criar reserva usando o serviço
-    const booking = await createBooking({
-      tour_id: bookingData.tour_id,
-      tour_name: bookingData.tour_name || 'Tour',
-      customer_name: bookingData.customer_name,
-      customer_email: bookingData.customer_email,
-      customer_phone: bookingData.customer_phone,
-      tour_date: bookingData.tour_date,
-      passengers: bookingData.passengers,
-      luggage: bookingData.luggage || 0,
-      hotel: bookingData.hotel,
-      flight_number: bookingData.flight_number,
-      total_price: bookingData.total_price,
-      status: bookingData.status || 'pending'
+    const tourId =
+      typeof bookingData.tour_id === "string" && UUID_REGEX.test(bookingData.tour_id)
+        ? bookingData.tour_id
+        : null
+
+    const specialRequests = `Hotel: ${bookingData.hotel || "N/A"}${
+      bookingData.flight_number ? `, Voo: ${bookingData.flight_number}` : ""
+    }`
+
+    const rows = await sql`
+      INSERT INTO appointments (
+        tour_id,
+        customer_name,
+        customer_email,
+        customer_phone,
+        appointment_date,
+        appointment_time,
+        passengers,
+        special_requests,
+        status
+      )
+      VALUES (
+        ${tourId},
+        ${String(bookingData.customer_name || "")},
+        ${String(bookingData.customer_email || "")},
+        ${String(bookingData.customer_phone || "")},
+        ${String(bookingData.tour_date || new Date().toISOString().split("T")[0])},
+        '10:00:00',
+        ${Number(bookingData.passengers) || 1},
+        ${specialRequests},
+        ${String(bookingData.status || "pending")}
+      )
+      RETURNING *
+    `
+
+    return NextResponse.json({
+      success: true,
+      booking: rows[0],
     })
-
-    return NextResponse.json({ 
-      success: true, 
-      booking 
-    })
-
   } catch (error) {
-    console.error('Erro na API de reservas:', error)
+    console.error("Erro na API de reservas (Neon):", error)
     return NextResponse.json(
-      { error: 'Erro ao salvar reserva' },
-      { status: 500 }
+      { error: "Erro ao salvar reserva" },
+      { status: 500 },
     )
   }
 }

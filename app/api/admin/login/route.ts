@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { validateAdminCredentials, createSimpleSession } from '@/lib/supabase-auth'
+import { validateAdminCredentials, createSimpleSession } from '@/lib/admin-auth'
 import { cookies } from 'next/headers'
 
 export async function POST(request: NextRequest) {

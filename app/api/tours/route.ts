@@ -1,28 +1,23 @@
-import { NextResponse } from 'next/server'
-import { supabase } from '@/lib/supabase'
+import { NextResponse } from "next/server"
+import { getDb, normalizeTourRow } from "@/lib/db"
 
 export async function GET() {
   try {
-    const { data: tours, error } = await supabase
-      .from('tours')
-      .select('*')
-      .eq('is_active', true)
-      .order('created_at', { ascending: false })
+    const sql = getDb()
+    const rows = await sql`
+      SELECT *
+      FROM tours
+      WHERE is_active IS NOT FALSE
+      ORDER BY name ASC
+    `
 
-    if (error) {
-      console.error('Erro ao buscar tours:', error)
-      return NextResponse.json(
-        { error: 'Erro ao buscar tours' },
-        { status: 500 }
-      )
-    }
-
+    const tours = rows.map((row) => normalizeTourRow(row))
     return NextResponse.json(tours)
   } catch (error) {
-    console.error('Erro interno:', error)
+    console.error("Erro ao buscar tours no Neon:", error)
     return NextResponse.json(
-      { error: 'Erro interno do servidor' },
-      { status: 500 }
+      { error: "Erro ao buscar tours" },
+      { status: 500 },
     )
   }
 }

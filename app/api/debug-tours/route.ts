@@ -1,38 +1,35 @@
-import { NextResponse } from 'next/server'
-import { supabase } from '@/lib/supabase'
+import { NextResponse } from "next/server"
+import { getDb } from "@/lib/db"
 
 export async function GET() {
   try {
-    const { data: tours, error } = await supabase
-      .from('tours')
-      .select('id, name, slug, is_active')
-      .eq('is_active', true)
-      .order('created_at', { ascending: false })
+    const sql = getDb()
+    const tours = await sql`
+      SELECT id, name, slug, is_active
+      FROM tours
+      WHERE is_active IS NOT FALSE
+      ORDER BY created_at DESC
+    `
 
-    if (error) {
-      console.error('Erro ao buscar tours:', error)
-      return NextResponse.json(
-        { error: 'Erro ao buscar tours', details: error },
-        { status: 500 }
-      )
-    }
-
-    // Debug: verificar se há tours com slugs válidos
-    const toursWithSlugs = tours.filter(tour => tour.slug && tour.slug.trim() !== '')
-    const toursWithoutSlugs = tours.filter(tour => !tour.slug || tour.slug.trim() === '')
+    const toursWithSlugs = tours.filter(
+      (tour) => typeof tour.slug === "string" && tour.slug.trim() !== "",
+    )
+    const toursWithoutSlugs = tours.filter(
+      (tour) => typeof tour.slug !== "string" || tour.slug.trim() === "",
+    )
 
     return NextResponse.json({
       total: tours.length,
       withSlugs: toursWithSlugs.length,
       withoutSlugs: toursWithoutSlugs.length,
-      tours: tours,
-      toursWithoutSlugs: toursWithoutSlugs
+      tours,
+      toursWithoutSlugs,
     })
   } catch (error) {
-    console.error('Erro interno:', error)
+    console.error("Erro interno (Neon debug-tours):", error)
     return NextResponse.json(
-      { error: 'Erro interno do servidor', details: error },
-      { status: 500 }
+      { error: "Erro interno do servidor" },
+      { status: 500 },
     )
   }
 }
