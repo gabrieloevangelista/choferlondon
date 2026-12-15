@@ -1,12 +1,12 @@
 "use client"
 
 import type React from "react"
-
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useCallback } from "react"
 import { Search, X } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
 import { ClientOnly } from "./client-only"
+import { useLanguage } from "./language-provider"
 
 interface Tour {
   id: string
@@ -31,196 +31,248 @@ interface SearchModalProps {
 }
 
 function SearchModalContent({ isOpen, onClose }: SearchModalProps) {
+  const { t } = useLanguage()
   const [searchQuery, setSearchQuery] = useState("")
   const [tours, setTours] = useState<Tour[]>([])
   const [results, setResults] = useState<Tour[]>([])
   const [isLoading, setIsLoading] = useState(false)
+  const [loadError, setLoadError] = useState(false)
   const modalRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  // Carregar tours do Supabase
-  const loadTours = async () => {
+  const loadTours = useCallback(async () => {
     setIsLoading(true)
+    setLoadError(false)
     try {
-      const response = await fetch('/api/tours')
-      if (response.ok) {
-        const data = await response.json()
-        const activeTours = data.filter((tour: Tour) => tour.is_active)
-        setTours(activeTours)
-        
-        // Mostrar tours em destaque inicialmente
-        const featuredTours = activeTours.filter((tour: Tour) => tour.is_featured)
-        setResults(featuredTours.length > 0 ? featuredTours : activeTours.slice(0, 6))
+      const response = await fetch("/api/tours")
+      if (!response.ok) {
+        throw new Error("Failed to fetch tours")
       }
+      const data = await response.json()
+      const activeTours = Array.isArray(data)
+        ? data.filter((tour: Tour) => tour.is_active)
+        : []
+      setTours(activeTours)
+
+      const featuredTours = activeTours.filter((tour: Tour) => tour.is_featured)
+      setResults(featuredTours.length > 0 ? featuredTours : activeTours.slice(0, 6))
     } catch (error) {
-      console.error('Erro ao carregar tours:', error)
+      console.error("Erro ao carregar tours:", error)
+      setLoadError(true)
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [])
 
-
-  // Carregar tours quando o modal abrir
   useEffect(() => {
-    if (isOpen && tours.length === 0) {
+    if (isOpen && tours.length === 0 && !loadError) {
       loadTours()
     }
-  }, [isOpen, tours.length])
+  }, [isOpen, tours.length, loadError, loadTours])
 
   useEffect(() => {
-    if (typeof document === 'undefined') return;
-    
+    if (typeof document === "undefined") return
+
     if (isOpen) {
       document.body.style.overflow = "hidden"
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         inputRef.current?.focus()
-      }, 100)
-    } else {
-      document.body.style.overflow = ""
-    }
-
-    return () => {
-      if (typeof document !== 'undefined') {
+      }, 50)
+      return () => {
+        clearTimeout(timer)
         document.body.style.overflow = ""
       }
+    } else {
+      document.body.style.overflow = ""
     }
   }, [isOpen])
 
   useEffect(() => {
-    if (typeof document === 'undefined') return;
-    
+    if (!isOpen) return
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose()
+      }
+    }
+
     const handleClickOutside = (event: MouseEvent) => {
       if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
         onClose()
       }
     }
 
-    if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside)
-    }
-
+    document.addEventListener("keydown", handleKeyDown)
+    document.addEventListener("mousedown", handleClickOutside)
     return () => {
+      document.removeEventListener("keydown", handleKeyDown)
       document.removeEventListener("mousedown", handleClickOutside)
     }
   }, [isOpen, onClose])
 
   useEffect(() => {
     if (searchQuery.trim() === "") {
-      // Mostrar tours em destaque quando não há busca
-      const featuredTours = tours.filter(tour => tour.is_featured)
+      const featuredTours = tours.filter((tour) => tour.is_featured)
       setResults(featuredTours.length > 0 ? featuredTours : tours.slice(0, 6))
     } else {
+      const query = searchQuery.toLowerCase()
       const filtered = tours.filter(
         (tour) =>
-          tour.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          tour.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          tour.description.toLowerCase().includes(searchQuery.toLowerCase()),
+          tour.name.toLowerCase().includes(query) ||
+          tour.category.toLowerCase().includes(query) ||
+          tour.description.toLowerCase().includes(query),
       )
       setResults(filtered)
     }
   }, [searchQuery, tours])
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape") {
-      onClose()
-    }
-  }
-
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-start justify-center pt-20 px-4 animate-in fade-in duration-300">
+    <div
+      className="fixed inset-0 bg-[#0B1528]/60 backdrop-blur-sm z-50 flex items-start justify-center pt-16 sm:pt-24 px-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="search-modal-title"
+    >
       <div
         ref={modalRef}
-        className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[80vh] overflow-hidden flex flex-col"
-        onKeyDown={handleKeyDown}
+        className="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-2xl max-h-[78vh] overflow-hidden flex flex-col"
       >
-        <div className="p-4 border-b border-gray-100 flex items-center">
-          <Search className="w-5 h-5 text-primary mr-3" />
+        <div className="p-4 border-b border-slate-200 flex items-center gap-3 focus-within:bg-slate-50/70 transition-colors">
+          <Search className="w-5 h-5 text-slate-500 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+          <label htmlFor="tour-search-input" id="search-modal-title" className="sr-only">
+            {t.search.label}
+          </label>
           <input
+            id="tour-search-input"
             ref={inputRef}
-            type="text"
-            placeholder="Pesquisar tours, atrações..."
-            className="flex-1 outline-none text-gray-900 placeholder-gray-400 text-lg"
+            type="search"
+            placeholder={t.search.placeholder}
+            className="flex-1 bg-transparent text-slate-900 placeholder:text-slate-400 text-base py-1 focus:outline-none"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
           <button
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
+            aria-label={t.search.closeAria}
+            className="w-11 h-11 flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors shrink-0"
           >
-            <X className="w-5 h-5 text-gray-500" />
+            <X className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto">
-          <div className="p-4">
-            {isLoading ? (
-              <div className="flex items-center justify-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-                <span className="ml-2 text-gray-600">Carregando tours...</span>
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5">
+          {isLoading ? (
+            <div className="space-y-3 py-4" aria-live="polite">
+              <p className="text-sm text-slate-600">{t.search.loading}</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {[1, 2, 3, 4].map((item) => (
+                  <div
+                    key={item}
+                    className="h-24 rounded-lg border border-slate-200 bg-slate-50 animate-pulse"
+                  />
+                ))}
               </div>
-            ) : (
-              <>
-                {searchQuery.trim() === "" && (
-                  <div className="mb-4">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">Tours em Destaque</h3>
-                    <p className="text-sm text-gray-600">Descubra nossos tours mais populares</p>
-                  </div>
-                )}
-                {results.length === 0 ? (
-                  <div className="text-center py-8">
-                    <p className="text-gray-500">Nenhum tour encontrado</p>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {results.map((tour) => (
-                      <Link
-                         key={tour.id}
-                         href={tour.slug && tour.slug.trim() !== '' ? `/tour/${tour.slug}` : `/tour/${tour.id}`}
-                         className="block p-4 rounded-lg border border-gray-200 hover:border-primary hover:shadow-md transition-all"
-                         onClick={onClose}
-                       >
-                        <div className="flex items-start space-x-3">
-                          <div className="relative w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 bg-gray-200">
-                            {tour.image_url ? (
-                              <Image
-                                src={tour.image_url}
-                                alt={tour.name}
-                                fill
-                                className="object-cover"
-                              />
-                            ) : (
-                              <div className="w-full h-full flex items-center justify-center text-gray-400">
-                                <Search className="w-6 h-6" />
-                              </div>
-                            )}
+            </div>
+          ) : loadError ? (
+            <div className="text-center py-8 space-y-3" role="alert">
+              <p className="text-sm text-slate-700">{t.search.error}</p>
+              <button
+                type="button"
+                onClick={loadTours}
+                className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-md bg-[#0B1528] text-white text-sm font-medium hover:bg-primary transition-colors"
+              >
+                {t.search.retry}
+              </button>
+            </div>
+          ) : (
+            <>
+              {searchQuery.trim() === "" && results.length > 0 && (
+                <div className="mb-4">
+                  <h2 className="text-sm font-semibold text-slate-900">
+                    {t.search.featuredTitle}
+                  </h2>
+                  <p className="text-xs text-slate-600 mt-0.5">
+                    {t.search.featuredSubtitle}
+                  </p>
+                </div>
+              )}
+
+              {results.length === 0 ? (
+                <div className="text-center py-10 space-y-3">
+                  <p className="text-sm text-slate-700">
+                    {t.search.emptyPrefix} &ldquo;{searchQuery}&rdquo;.
+                  </p>
+                  {searchQuery.trim() !== "" && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-md border border-slate-300 text-slate-800 text-sm font-medium hover:bg-slate-50 transition-colors"
+                    >
+                      {t.search.clearSearch}
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {results.map((tour) => (
+                    <Link
+                      key={tour.id}
+                      href={
+                        tour.slug && tour.slug.trim() !== ""
+                          ? `/tour/${tour.slug}`
+                          : `/tour/${tour.id}`
+                      }
+                      className="group flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:border-[#0B1528] hover:bg-slate-50/70 transition-colors"
+                      onClick={onClose}
+                    >
+                      <div className="relative w-16 h-16 rounded-md overflow-hidden shrink-0 bg-slate-100">
+                        {tour.image_url ? (
+                          <Image
+                            src={tour.image_url}
+                            alt={tour.name}
+                            fill
+                            sizes="64px"
+                            className="object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-slate-400">
+                            <Search className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
                           </div>
-                          <div className="flex-1 min-w-0">
-                            <h3 className="font-semibold text-gray-900 truncate">{tour.name}</h3>
-                            <p className="text-sm text-gray-600 mt-1">{tour.category}</p>
-                            <div className="flex items-center gap-2 mt-2">
-                              <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full">
-                                {tour.duration}h
-                              </span>
-                              <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">
-                                £{tour.price}
-                              </span>
-                              {tour.is_featured && (
-                                <span className="text-xs bg-amber-100 text-amber-800 px-2 py-1 rounded-full font-medium">
-                                  ⭐ Destaque
-                                </span>
-                              )}
-                            </div>
-                          </div>
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="font-sans font-semibold text-sm text-slate-900 group-hover:text-primary transition-colors truncate">
+                            {tour.name}
+                          </h3>
+                          {tour.is_featured && (
+                            <span className="shrink-0 text-[11px] font-medium px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
+                              {t.search.featuredBadge}
+                            </span>
+                          )}
                         </div>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </>
-            )}
-          </div>
+                        <p className="text-xs text-slate-600 mt-0.5 truncate">
+                          {tour.category}
+                        </p>
+                        <div className="flex items-center gap-3 mt-2 text-xs text-slate-700 tabular-nums">
+                          <span>{tour.duration}h</span>
+                          <span className="text-slate-300" aria-hidden="true">
+                            |
+                          </span>
+                          <span className="font-semibold text-slate-900">
+                            £{tour.price}
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
         </div>
       </div>
     </div>

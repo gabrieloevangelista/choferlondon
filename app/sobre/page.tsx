@@ -1,128 +1,102 @@
-import { Car, Award, Users, Clock } from "lucide-react"
+"use client"
+
 import Image from "next/image"
+import Link from "next/link"
+import { ArrowRight } from "lucide-react"
+import { WhatsAppIcon } from "@/components/icons/whatsapp-icon"
+import { useLanguage } from "@/components/language-provider"
 
 export default function Sobre() {
+  const { t } = useLanguage()
+
   return (
-      <div className="container-custom mx-auto py-12">
-        <h1 className="text-3xl font-bold text-gray-900 mb-8 text-center">Sobre Chofer em Londres</h1>
-
-        {/* Hero Section with Side-by-Side Layout for Desktop */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-16">
-          {/* Image Section */}
-          <div className="relative h-[500px] rounded-xl overflow-hidden shadow-lg">
-            <Image
-              src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/bruno%20%281%29.jpg-0NUiBf9yqc9GdjkqGzIcJpd2Hg1h4p.jpeg"
-              alt="Bruno - Chofer em Londres"
-              fill
-              className="object-cover"
-              priority
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
-            <div className="absolute bottom-0 left-0 right-0 p-8">
-              <h2 className="text-2xl font-bold text-white mb-2">Bruno Reis</h2>
-              <p className="text-white/90 text-lg">Fundador e seu motorista particular em Londres</p>
-            </div>
-          </div>
-
-          {/* Text Section */}
-          <div className="flex flex-col justify-center">
-            <div className="bg-white p-8 rounded-xl shadow-md h-full">
-              <h2 className="text-2xl font-bold text-gray-900 mb-6">Nossa História</h2>
-              <p className="text-gray-600 mb-4 leading-relaxed">
-                Fundada por Bruno Reis há mais de 20 anos, a Chofer em Londres é uma empresa especializada em oferecer
-                serviços de transporte de alta qualidade para turistas e visitantes em Londres. Nossa missão é proporcionar
-                uma experiência única e confortável, permitindo que nossos clientes aproveitem ao máximo sua estadia na
-                cidade.
-              </p>
-              <p className="text-gray-600 mb-4 leading-relaxed">
-                Hoje, contamos com uma equipe de motoristas brasileiros experientes e conhecedores da cidade, garantindo não
-                apenas um transporte seguro e pontual, mas também um serviço personalizado que atende às necessidades
-                específicas de cada cliente. Nossos motoristas oferecem um atendimento em português, tornando a experiência
-                ainda mais confortável para visitantes brasileiros e portugueses.
-              </p>
-              <p className="text-gray-600 leading-relaxed">
-                Com mais de duas décadas de experiência, a Chofer em Londres se consolidou como referência em transfers e
-                tours personalizados. Seja para tours turísticos, transfers de aeroporto ou deslocamentos pela cidade,
-                estamos aqui para tornar sua viagem inesquecível com o melhor da hospitalidade brasileira em solo britânico.
-              </p>
-            </div>
+    <div className="container-custom py-12 lg:py-16 space-y-16 lg:space-y-20">
+      {/* Header + Story Split */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div className="lg:col-span-5 relative aspect-[4/5] rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
+          <Image
+            src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/bruno%20%281%29.jpg-0NUiBf9yqc9GdjkqGzIcJpd2Hg1h4p.jpeg"
+            alt="Bruno Reis - Chofer em Londres"
+            fill
+            sizes="(max-width: 1024px) 100vw, 42vw"
+            className="object-cover"
+            priority
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/15 to-transparent"
+          />
+          <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
+            <p className="font-display text-2xl font-medium text-white">Bruno Reis</p>
+            <p className="text-slate-200 text-sm mt-0.5">{t.aboutPage.founderRole}</p>
           </div>
         </div>
 
-        {/* Features */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
-          <div className="bg-white p-5 rounded-lg shadow-md text-center">
-            <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Car className="w-6 h-6 text-blue-600" />
-            </div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Veículos de Luxo</h3>
-            <p className="text-gray-600">Frota moderna e confortável para sua comodidade.</p>
+        <div className="lg:col-span-7 space-y-6">
+          <p className="editorial-kicker">{t.aboutPage.kicker}</p>
+          <h1 className="font-display text-4xl sm:text-5xl font-medium text-[#0B1528]">
+            {t.aboutPage.title}
+          </h1>
+
+          <div className="space-y-4 text-slate-600 text-base leading-relaxed max-w-2xl">
+            <p>{t.aboutPage.p1}</p>
+            <p>{t.aboutPage.p2}</p>
+            <p>{t.aboutPage.p3}</p>
           </div>
 
-          <div className="bg-white p-5 rounded-lg shadow-md text-center">
-            <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Award className="w-6 h-6 text-blue-600" />
-            </div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Qualidade Premium</h3>
-            <p className="text-gray-600">Serviço de excelência com atenção aos detalhes.</p>
-          </div>
-
-          <div className="bg-white p-5 rounded-lg shadow-md text-center">
-            <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Users className="w-6 h-6 text-blue-600" />
-            </div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Motoristas Experientes</h3>
-            <p className="text-gray-600">Profissionais que conhecem Londres como a palma da mão.</p>
-          </div>
-
-          <div className="bg-white p-5 rounded-lg shadow-md text-center">
-            <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Clock className="w-6 h-6 text-blue-600" />
-            </div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Disponibilidade 24/7</h3>
-            <p className="text-gray-600">Serviço disponível a qualquer hora do dia ou da noite.</p>
+          <div className="pt-2 flex flex-wrap gap-3">
+            <Link
+              href="/tours"
+              className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-md bg-[#0B1528] text-white text-sm font-medium hover:bg-primary transition-colors"
+            >
+              {t.aboutPage.ctaPrimary}
+              <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+            </Link>
+            <a
+              href={`https://wa.me/447753144044?text=${encodeURIComponent(t.nav.conciergeWhatsapp)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-md border border-slate-300 bg-white text-[#0B1528] text-sm font-medium hover:bg-slate-50 transition-colors"
+            >
+              <WhatsAppIcon className="w-4 h-4" />
+              {t.aboutPage.ctaSecondary}
+            </a>
           </div>
         </div>
+      </section>
 
-        {/* Client Photos Gallery */}
-        <div className="mb-16">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">Nossos Clientes</h2>
-          <p className="text-gray-600 text-center max-w-3xl mx-auto mb-8">
-            Confira alguns momentos especiais com nossos clientes em pontos turísticos de Londres e arredores. Estamos
-            orgulhosos de proporcionar experiências inesquecíveis para visitantes de todo o mundo.
-          </p>
-
-          <div className="relative h-[600px] rounded-xl overflow-hidden">
-            <Image
-              src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/imagem%20clientes.jpg-n6vkgi2X4qRxHDJVuzgx05rorL7d5b.jpeg"
-              alt="Clientes do Chofer em Londres"
-              fill
-              className="object-contain"
-            />
+      {/* Architectural Highlights Strip */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 py-10 border-y border-slate-200">
+        {t.aboutPage.highlights.map((item) => (
+          <div key={item.label} className="space-y-1.5">
+            <p className="editorial-kicker">{item.label}</p>
+            <h2 className="font-sans text-lg font-semibold text-[#0B1528] tabular-nums">
+              {item.value}
+            </h2>
+            <p className="text-sm text-slate-600 leading-relaxed">{item.detail}</p>
           </div>
+        ))}
+      </section>
+
+      {/* Real Client Photos */}
+      <section className="space-y-6">
+        <div className="max-w-2xl">
+          <h2 className="font-display text-3xl sm:text-4xl font-medium text-[#0B1528] mb-2">
+            {t.aboutPage.galleryTitle}
+          </h2>
+          <p className="text-slate-600 text-base">{t.aboutPage.gallerySubtitle}</p>
         </div>
 
-        {/* Testimonials - Simplified */}
-        <div className="bg-white p-8 rounded-xl shadow-md">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">O que nossos clientes dizem</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="p-5 rounded-lg border border-gray-200">
-              <p className="text-gray-600 italic mb-4">
-                &ldquo;Serviço excepcional! O Bruno foi muito atencioso e conhecedor da cidade. Recomendo fortemente para quem
-                quer conhecer Londres com conforto e praticidade.&rdquo;
-              </p>
-              <p className="text-gray-900 font-semibold">Maria S. - Brasil</p>
-            </div>
-
-            <div className="p-5 rounded-lg border border-gray-200">
-              <p className="text-gray-600 italic mb-4">
-                &ldquo;Experiência incrível! O tour foi personalizado de acordo com nossas preferências e o guia muito
-                profissional. Voltaremos com certeza!&rdquo;
-              </p>
-              <p className="text-gray-900 font-semibold">João P. - Portugal</p>
-            </div>
-          </div>
+        <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full rounded-xl overflow-hidden bg-slate-50 border border-slate-200">
+          <Image
+            src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/imagem%20clientes.jpg-n6vkgi2X4qRxHDJVuzgx05rorL7d5b.jpeg"
+            alt={t.aboutPage.galleryTitle}
+            fill
+            sizes="100vw"
+            className="object-contain"
+          />
         </div>
-      </div>
+      </section>
+    </div>
   )
 }

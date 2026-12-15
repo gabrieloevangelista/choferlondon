@@ -1,191 +1,159 @@
+"use client"
 
 import Link from "next/link"
 import Image from "next/image"
-import {
-  Facebook,
-  Twitter,
-  Instagram,
-  Mail,
-  Phone,
-  MapPin,
-  Car,
-  Globe,
-  Clock,
-  Heart,
-  Info,
-  MapIcon,
-} from "lucide-react"
+import { Mail, Phone, MapPin } from "lucide-react"
+import { useLanguage } from "./language-provider"
 
 export function Footer() {
   const currentYear = new Date().getFullYear()
+  const { t } = useLanguage()
 
   return (
-    <footer className="bg-gray-900 text-white shadow-lg">
-      {/* Main Footer Content */}
-      <div className="container mx-auto px-4 max-w-7xl pb-8 pt-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
-          {/* About */}
-          <div className="space-y-4">
-            <div className="flex flex-col items-center md:items-start space-y-3 mb-6">
-              <div className="relative w-[120px] h-[120px]">
+    <footer className="bg-[#0B1528] text-slate-200 border-t border-white/10">
+      <div className="container-custom py-16 md:py-20">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-14 border-b border-white/10">
+          {/* Brand Column */}
+          <div className="md:col-span-5 space-y-6">
+            <div className="flex items-center gap-4">
+              <div className="relative w-16 h-16 shrink-0">
                 <Image
                   src="/LogoMain.png"
-                  alt="Chofer em Londres Logo"
+                  alt={t.brand.name}
                   fill
-                  style={{ objectFit: "contain" }}
+                  sizes="64px"
+                  className="object-contain"
                 />
               </div>
-              <h3 className="text-xl font-bold text-white">Chofer em Londres</h3>
+              <div>
+                <h2 className="font-display text-2xl font-medium text-white tracking-tight">
+                  {t.brand.name}
+                </h2>
+                <p className="text-[11px] uppercase tracking-[0.2em] text-[#D4BC91] mt-1">
+                  {t.brand.since}
+                </p>
+              </div>
             </div>
-            <p className="text-gray-400 leading-relaxed text-sm md:text-base text-center md:text-left">
-              Oferecemos serviços de transporte premium e tours personalizados em Londres, garantindo conforto,
-              pontualidade e experiências inesquecíveis.
+            <p className="text-slate-300 text-sm leading-relaxed max-w-md">
+              {t.footer.description}
             </p>
-            <div className="flex space-x-3 pt-2 justify-center md:justify-start">
-              <a
-                href="#"
-                className="w-9 h-9 rounded-full bg-gray-800 flex items-center justify-center hover:bg-primary transition-colors"
-                aria-label="Facebook"
-              >
-                <Facebook className="w-4 h-4 text-primary" />
-              </a>
-              <a
-                href="#"
-                className="w-9 h-9 rounded-full bg-gray-800 flex items-center justify-center hover:bg-primary transition-colors"
-                aria-label="Twitter"
-              >
-                <Twitter className="w-4 h-4 text-primary" />
-              </a>
-              <a
-                href="#"
-                className="w-9 h-9 rounded-full bg-gray-800 flex items-center justify-center hover:bg-primary transition-colors"
-                aria-label="Instagram"
-              >
-                <Instagram className="w-4 h-4 text-primary" />
-              </a>
-            </div>
           </div>
 
-          {/* Quick Links */}
-          <div>
-            <h4 className="text-lg font-bold mb-6 border-b border-gray-700 pb-2">Links Rápidos</h4>
+          {/* Navigation Column */}
+          <div className="md:col-span-3">
+            <h3 className="text-[11px] font-medium text-[#D4BC91] uppercase tracking-[0.2em] mb-6">
+              {t.footer.navigationTitle}
+            </h3>
             <ul className="space-y-3">
               <li>
-                <Link href="/" className="text-gray-400 hover:text-white transition-colors flex items-center text-sm md:text-base">
-                  <Globe className="w-4 h-4 mr-2 text-primary" />
-                  Início
+                <Link
+                  href="/"
+                  className="inline-flex items-center min-h-[36px] text-sm text-slate-300 hover:text-white transition-colors"
+                >
+                  {t.nav.home}
                 </Link>
               </li>
               <li>
-                <Link href="/tours" className="text-gray-400 hover:text-white transition-colors flex items-center text-sm md:text-base">
-                  <MapIcon className="w-4 h-4 mr-2 text-primary" />
-                  Tours
+                <Link
+                  href="/tours"
+                  className="inline-flex items-center min-h-[36px] text-sm text-slate-300 hover:text-white transition-colors"
+                >
+                  {t.footer.toursLink}
                 </Link>
               </li>
               <li>
-                <Link href="/transfer" className="text-gray-400 hover:text-white transition-colors flex items-center text-sm md:text-base">
-                  <Car className="w-4 h-4 mr-2 text-primary" />
-                  Transfer
+                <Link
+                  href="/transfer"
+                  className="inline-flex items-center min-h-[36px] text-sm text-slate-300 hover:text-white transition-colors"
+                >
+                  {t.footer.transferLink}
                 </Link>
               </li>
               <li>
-                <Link href="/sobre" className="text-gray-400 hover:text-white transition-colors flex items-center text-sm md:text-base">
-                  <Info className="w-4 h-4 mr-2 text-primary" />
-                  Sobre
+                <Link
+                  href="/sobre"
+                  className="inline-flex items-center min-h-[36px] text-sm text-slate-300 hover:text-white transition-colors"
+                >
+                  {t.footer.aboutLink}
                 </Link>
               </li>
               <li>
-                <Link href="/contato" className="text-gray-400 hover:text-white transition-colors flex items-center text-sm md:text-base">
-                  <Phone className="w-4 h-4 mr-2 text-primary" />
-                  Contato
+                <Link
+                  href="/contato"
+                  className="inline-flex items-center min-h-[36px] text-sm text-slate-300 hover:text-white transition-colors"
+                >
+                  {t.footer.contactLink}
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Services */}
-          <div>
-            <h4 className="text-lg font-bold mb-6 border-b border-gray-700 pb-2">Serviços</h4>
-            <ul className="space-y-3">
-              <li>
-                <Link href="/tours" className="text-gray-400 hover:text-white transition-colors flex items-center text-sm md:text-base">
-                  <MapPin className="w-4 h-4 mr-2 text-primary" />
-                  City Tour de Londres
-                </Link>
-              </li>
-              <li>
-                <Link href="/tours" className="text-gray-400 hover:text-white transition-colors flex items-center text-sm md:text-base">
-                  <Clock className="w-4 h-4 mr-2 text-primary" />
-                  Tour Histórico
-                </Link>
-              </li>
-              <li>
-                <Link href="/tours" className="text-gray-400 hover:text-white transition-colors flex items-center text-sm md:text-base">
-                  <Globe className="w-4 h-4 mr-2 text-primary" />
-                  Museus de Londres
-                </Link>
-              </li>
-              <li>
-                <Link href="/tours" className="text-gray-400 hover:text-white transition-colors flex items-center text-sm md:text-base">
-                  <Heart className="w-4 h-4 mr-2 text-primary" />
-                  Parques Reais
-                </Link>
-              </li>
-              <li>
-                <Link href="/transfer" className="text-gray-400 hover:text-white transition-colors flex items-center text-sm md:text-base">
-                  <Car className="w-4 h-4 mr-2 text-primary" />
-                  Transfer Aeroporto
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Contact */}
-          <div>
-            <h4 className="text-lg font-bold mb-6 border-b border-gray-700 pb-2">Contato</h4>
+          {/* Direct Contact Column */}
+          <div className="md:col-span-4">
+            <h3 className="text-[11px] font-medium text-[#D4BC91] uppercase tracking-[0.2em] mb-6">
+              {t.footer.directTitle}
+            </h3>
             <ul className="space-y-4">
-              <li className="flex items-start">
-                <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center mr-3 text-primary flex-shrink-0">
-                  <Phone className="w-4 h-4" />
-                </div>
+              <li className="flex items-start gap-3">
+                <Phone className="w-4 h-4 text-[#D4BC91] mt-1 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                 <div>
-                  <p className="text-white font-medium text-sm md:text-base">Telefone</p>
-                  <p className="text-gray-400 text-xs md:text-sm">+44 20 1234 5678</p>
+                  <p className="text-xs text-slate-400">{t.footer.phoneLabel}</p>
+                  <a
+                    href="tel:+447753144044"
+                    className="text-sm text-white hover:text-[#E8D8BA] transition-colors tabular-nums"
+                  >
+                    +44 7753 144044
+                  </a>
                 </div>
               </li>
-              <li className="flex items-start">
-                <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center mr-3 text-primary flex-shrink-0">
-                  <Mail className="w-4 h-4" />
-                </div>
+              <li className="flex items-start gap-3">
+                <Mail className="w-4 h-4 text-[#D4BC91] mt-1 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                 <div>
-                  <p className="text-white font-medium text-sm md:text-base">Email</p>
-                  <p className="text-gray-400 text-xs md:text-sm break-all">info@choferemlondres.com</p>
+                  <p className="text-xs text-slate-400">{t.footer.emailLabel}</p>
+                  <a
+                    href="mailto:contato@choferemlondres.com"
+                    className="text-sm text-white hover:text-[#E8D8BA] transition-colors break-all"
+                  >
+                    contato@choferemlondres.com
+                  </a>
                 </div>
               </li>
-              <li className="flex items-start">
-                <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center mr-3 text-primary flex-shrink-0">
-                  <MapPin className="w-4 h-4" />
-                </div>
+              <li className="flex items-start gap-3">
+                <MapPin className="w-4 h-4 text-[#D4BC91] mt-1 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                 <div>
-                  <p className="text-white font-medium text-sm md:text-base">Endereço</p>
-                  <p className="text-gray-400 text-xs md:text-sm">94 Burrows Rd, London NW10 5SH, Reino Unido</p>
+                  <p className="text-xs text-slate-400">{t.footer.baseLabel}</p>
+                  <p className="text-sm text-slate-300">
+                    94 Burrows Rd, London NW10 5SH, UK
+                  </p>
                 </div>
               </li>
             </ul>
           </div>
         </div>
 
-        {/* Copyright */}
-        <div className="border-t border-gray-800 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
-          <p className="text-gray-400 mb-4 md:mb-0 text-sm text-center md:text-left">
-            &copy; {currentYear} Chofer em Londres. Todos os direitos reservados.
+        {/* Bottom Legal Bar */}
+        <div className="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-400">
+          <p>
+            &copy; {currentYear} {t.brand.name}. {t.footer.rights}
           </p>
-          <div className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-6">
-            <Link href="/legal/termos-de-uso" className="text-gray-400 hover:text-white transition-colors text-sm text-center">
-              Termos de Uso
+          <div className="flex flex-wrap items-center justify-center gap-6">
+            <Link
+              href="/legal/termos-de-uso"
+              className="hover:text-white transition-colors"
+            >
+              {t.footer.terms}
             </Link>
-            <Link href="/legal/politica-de-privacidade" className="text-gray-400 hover:text-white transition-colors text-sm text-center">
-              Política de Privacidade
+            <Link
+              href="/legal/politica-de-privacidade"
+              className="hover:text-white transition-colors"
+            >
+              {t.footer.privacy}
+            </Link>
+            <Link
+              href="/legal/politica-de-cancelamento"
+              className="hover:text-white transition-colors"
+            >
+              {t.footer.cancellation}
             </Link>
           </div>
         </div>

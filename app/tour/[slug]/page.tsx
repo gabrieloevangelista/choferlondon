@@ -2,25 +2,24 @@
 
 import type React from "react"
 import { useState, useEffect, use } from "react"
+import Link from "next/link"
 import { notFound } from "next/navigation"
-// import { LayoutWrapper } from "@/components/layout-wrapper" // Removido para evitar footer duplicado
 import { Skeleton } from "@/components/ui/skeleton"
 import { getTourBySlug } from "@/services/tour-service"
 import type { TouristAttraction } from "@/types/tourist-attraction"
 import {
-
+  ArrowLeft,
   Clock,
   Users,
   MapPin,
   Share2,
+  Check,
   CalendarCheck,
-  PoundSterling,
 } from "lucide-react"
-import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Card, CardContent } from "@/components/ui/card"
 import { ImageSlider } from "@/components/image-slider"
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon"
+import { useLanguage } from "@/components/language-provider"
 
 interface PageProps {
   params: Promise<{
@@ -30,8 +29,10 @@ interface PageProps {
 
 export default function TourDetails({ params }: PageProps) {
   const { slug } = use(params)
+  const { t } = useLanguage()
   const [tour, setTour] = useState<TouristAttraction | undefined>(undefined)
   const [isLoading, setIsLoading] = useState(true)
+  const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     async function loadTour() {
@@ -47,7 +48,7 @@ export default function TourDetails({ params }: PageProps) {
           notFound()
         }
       } catch (error) {
-        console.error('Erro ao carregar tour:', error)
+        console.error("Erro ao carregar tour:", error)
         notFound()
       } finally {
         setIsLoading(false)
@@ -57,159 +58,207 @@ export default function TourDetails({ params }: PageProps) {
   }, [slug])
 
   if (isLoading) {
-    return <Skeleton className="h-[400px]" />
+    return (
+      <div className="w-full">
+        <Skeleton className="w-full h-[360px] sm:h-[440px] rounded-none" />
+        <div className="container-custom py-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="lg:col-span-8 space-y-4">
+            <Skeleton className="h-9 w-2/3" />
+            <Skeleton className="h-5 w-1/2" />
+            <Skeleton className="h-40 w-full mt-6" />
+          </div>
+          <div className="lg:col-span-4">
+            <Skeleton className="h-64 w-full rounded-xl" />
+          </div>
+        </div>
+      </div>
+    )
   }
 
   if (!tour) {
     return notFound()
   }
 
+  const handleShare = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: tour.name,
+          text: tour.shortDescription,
+          url: window.location.href,
+        })
+      } catch {
+        // User cancelled share dialog
+      }
+    } else if (navigator.clipboard) {
+      await navigator.clipboard.writeText(window.location.href)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2500)
+    }
+  }
+
+  const whatsappUrl = `https://wa.me/447753144044?text=${encodeURIComponent(
+    `${t.tourDetail.whatsappPrefix} ${tour.name} (${tour.duration} - £${tour.price}).`,
+  )}`
+
   return (
     <div className="w-full overflow-x-hidden">
-      <div className="w-full">
-        {/* Banner Rotativo */}
-        <div className="w-full h-[400px] relative">
-          <ImageSlider
-            images={[tour.image]}
-            alt={tour.name}
-          />
+      {/* Banner */}
+      <div className="w-full h-[340px] sm:h-[440px] relative bg-slate-900">
+        <ImageSlider images={[tour.image]} alt={tour.name} />
+      </div>
+
+      <div className="container-custom py-10 lg:py-12">
+        <div className="mb-6">
+          <Link
+            href="/tours"
+            className="inline-flex items-center gap-2 min-h-[44px] text-sm font-medium text-slate-600 hover:text-primary transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+            {t.tourDetail.backToTours}
+          </Link>
         </div>
 
-        <div className="container mx-auto px-[10%] py-8">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Coluna Principal */}
-            <div className="lg:col-span-2">
-              <h1 className="text-3xl font-bold mb-4">{tour.name}</h1>
-              
-              <div className="flex flex-wrap gap-4 mb-6">
-                <div className="flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-primary" />
-                  <span>{tour.duration}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <MapPin className="w-5 h-5 text-primary" />
-                  <span>{tour.category}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Users className="w-5 h-5 text-primary" />
-                  <span>Até 4 pessoas</span>
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="ml-auto"
-                  onClick={() => {
-                    if (navigator.share) {
-                      navigator.share({
-                        title: tour.name,
-                        text: tour.shortDescription,
-                        url: window.location.href,
-                      })
-                    } else {
-                      navigator.clipboard.writeText(window.location.href)
-                    }
-                  }}
-                >
-                  <Share2 className="w-4 h-4 mr-2" />
-                  Compartilhar
-                </Button>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* Main Column */}
+          <div className="lg:col-span-8">
+            <div className="flex flex-wrap items-start justify-between gap-4 mb-5">
+              <div>
+                <p className="editorial-kicker mb-2">{tour.category}</p>
+                <h1 className="font-display text-3xl sm:text-5xl font-medium text-[#0B1528]">
+                  {tour.name}
+                </h1>
               </div>
 
-              <Tabs defaultValue="details" className="w-full">
-                <TabsList className="grid grid-cols-3 gap-4">
-                  <TabsTrigger value="details">Detalhes</TabsTrigger>
-                  <TabsTrigger value="itinerary">Itinerário</TabsTrigger>
-                  <TabsTrigger value="faq">FAQ</TabsTrigger>
-                </TabsList>
-
-                <TabsContent value="details" className="mt-6">
-                  <div className="prose max-w-none">
-                    <p>{tour.description}</p>
-                  </div>
-                </TabsContent>
-
-                <TabsContent value="itinerary" className="mt-6">
-                  <div className="space-y-4">
-                    {/* Exemplo de itinerário - substituir pelos dados reais */}
-                    <div className="border-l-4 border-primary pl-4">
-                      <h3 className="font-semibold">Ponto de Encontro</h3>
-                      <p className="text-gray-600">Seu hotel ou local combinado</p>
-                    </div>
-                    <div className="border-l-4 border-primary pl-4">
-                      <h3 className="font-semibold">Principais Atrações</h3>
-                      <p className="text-gray-600">{tour.shortDescription}</p>
-                    </div>
-                  </div>
-                </TabsContent>
-
-
-
-                <TabsContent value="faq" className="mt-6">
-                  <div className="space-y-6">
-                    <div className="border-b pb-4">
-                      <h3 className="text-lg font-semibold mb-2">Qual é a política de cancelamento?</h3>
-                      <p className="text-gray-600">Cancelamento gratuito até 24 horas antes do tour. Para cancelamentos com menos de 24 horas, será cobrada uma taxa de 50%.</p>
-                    </div>
-                    <div className="border-b pb-4">
-                      <h3 className="text-lg font-semibold mb-2">O que está incluído no tour?</h3>
-                      <p className="text-gray-600">Transporte em veículo confortável, motorista/guia experiente, e paradas nos principais pontos turísticos. Ingressos para atrações não estão inclusos.</p>
-                    </div>
-                    <div className="border-b pb-4">
-                      <h3 className="text-lg font-semibold mb-2">Quantas pessoas podem participar?</h3>
-                      <p className="text-gray-600">Nossos veículos comportam até 8 passageiros confortavelmente. Para grupos maiores, consulte-nos para opções especiais.</p>
-                    </div>
-                    <div className="border-b pb-4">
-                      <h3 className="text-lg font-semibold mb-2">O tour funciona em qualquer clima?</h3>
-                      <p className="text-gray-600">Sim, nossos tours funcionam independente do clima. Em caso de condições extremas, entraremos em contato para reagendar.</p>
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-semibold mb-2">Como posso entrar em contato?</h3>
-                      <p className="text-gray-600">Você pode nos contatar pelo WhatsApp, email ou telefone. Respondemos rapidamente a todas as consultas.</p>
-                    </div>
-                  </div>
-                </TabsContent>
-              </Tabs>
+              <button
+                type="button"
+                onClick={handleShare}
+                className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-md border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors"
+              >
+                {copied ? (
+                  <>
+                    <Check className="w-4 h-4 text-emerald-600" strokeWidth={1.5} aria-hidden="true" />
+                    {t.tourDetail.copied}
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+                    {t.tourDetail.share}
+                  </>
+                )}
+              </button>
             </div>
 
-            {/* Coluna Lateral */}
-            <div className="lg:col-span-1">
-              <Card className="sticky top-4">
-                <CardContent className="p-6">
-                  <div className="text-3xl font-bold mb-4 flex items-center gap-2">
-                    <PoundSterling className="w-6 h-6" />
-                    {tour.price}
-                  </div>
-                  
-                  <div className="space-y-4">
-                    <Button 
-                      size="lg" 
-                      className="w-full"
-                      onClick={() => window.location.href = `/tour/${tour.slug}/checkout`}>
-                      Reservar Agora
-                    </Button>
+            <dl className="flex flex-wrap gap-x-6 gap-y-3 py-4 mb-8 border-y border-slate-200 text-sm text-slate-700">
+              <div className="flex items-center gap-2">
+                <Clock className="w-4 h-4 text-primary" strokeWidth={1.5} aria-hidden="true" />
+                <dt className="sr-only">{t.tourDetail.durationLabel}</dt>
+                <dd className="tabular-nums">{tour.duration}</dd>
+              </div>
+              <div className="flex items-center gap-2">
+                <Users className="w-4 h-4 text-primary" strokeWidth={1.5} aria-hidden="true" />
+                <dt className="sr-only">{t.tourDetail.capacityLabel}</dt>
+                <dd>{t.tourDetail.capacityValue}</dd>
+              </div>
+              <div className="flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-primary" strokeWidth={1.5} aria-hidden="true" />
+                <dt className="sr-only">{t.tourDetail.categoryLabel}</dt>
+                <dd>{tour.category}</dd>
+              </div>
+            </dl>
 
-                    <Button 
-                      size="lg"
-                      className="w-full bg-[#25D366] hover:bg-[#25D366]/90 text-white font-semibold ring-0 ring-offset-0 border-0"
-                      onClick={() => {
-                        const message = `Olá! Gostaria de reservar o tour: ${tour.name} - ${tour.duration} - £${tour.price}`
-                        const phoneNumber = "447123456789" // Substituir pelo número correto
-                        window.open(`https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`, '_blank')
-                      }}
-                    >
-                      <WhatsAppIcon className="w-5 h-5 mr-2" />
-                      Reservar pelo WhatsApp
-                    </Button>
-                    
-                    <div className="flex items-center justify-center gap-2 text-sm text-gray-600">
-                      <CalendarCheck className="w-4 h-4" />
-                      <span>Confirmação imediata</span>
-                    </div>
+            <Tabs defaultValue="details" className="w-full">
+              <TabsList className="grid grid-cols-3 w-full bg-slate-100 p-1 rounded-lg">
+                <TabsTrigger value="details" className="min-h-[40px]">
+                  {t.tourDetail.tabDetails}
+                </TabsTrigger>
+                <TabsTrigger value="itinerary" className="min-h-[40px]">
+                  {t.tourDetail.tabItinerary}
+                </TabsTrigger>
+                <TabsTrigger value="faq" className="min-h-[40px]">
+                  {t.tourDetail.tabFaq}
+                </TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="details" className="mt-6">
+                <div className="prose prose-slate max-w-none">
+                  <p className="text-slate-700 leading-relaxed whitespace-pre-line">
+                    {tour.description}
+                  </p>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="itinerary" className="mt-6">
+                <div className="divide-y divide-slate-200 border-t border-b border-slate-200">
+                  <div className="py-5">
+                    <h2 className="font-display text-xl font-medium text-[#0B1528] mb-1">
+                      {t.tourDetail.meetingPointTitle}
+                    </h2>
+                    <p className="text-sm text-slate-600">{t.tourDetail.meetingPointDesc}</p>
                   </div>
-                </CardContent>
-              </Card>
-            </div>
+                  <div className="py-5">
+                    <h2 className="font-display text-xl font-medium text-[#0B1528] mb-1">
+                      {t.tourDetail.mainStopsTitle}
+                    </h2>
+                    <p className="text-sm text-slate-600">
+                      {tour.shortDescription || tour.description}
+                    </p>
+                  </div>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="faq" className="mt-6">
+                <div className="divide-y divide-slate-200 border-t border-b border-slate-200">
+                  {t.tourDetail.faq.map((item) => (
+                    <div key={item.q} className="py-5">
+                      <h2 className="font-display text-xl font-medium text-[#0B1528] mb-1.5">
+                        {item.q}
+                      </h2>
+                      <p className="text-sm text-slate-600 leading-relaxed">{item.a}</p>
+                    </div>
+                  ))}
+                </div>
+              </TabsContent>
+            </Tabs>
           </div>
+
+          {/* Sticky Booking Sidebar */}
+          <aside className="lg:col-span-4">
+            <div className="sticky top-24 bg-white rounded-xl border border-slate-200 p-6 space-y-5">
+              <div>
+                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">
+                  {t.tourDetail.priceNote}
+                </p>
+                <p className="font-sans text-3xl font-semibold text-[#0B1528] mt-1 tabular-nums">
+                  £{tour.price}
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                <Link
+                  href={`/tour/${tour.slug}/checkout`}
+                  className="w-full inline-flex items-center justify-center min-h-[48px] px-5 py-3 rounded-md bg-[#0B1528] text-white text-sm font-medium hover:bg-primary active:scale-[0.98] transition-all"
+                >
+                  {t.tourDetail.bookButton}
+                </Link>
+
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 rounded-md border border-slate-300 bg-white hover:border-[#0B1528] hover:bg-slate-50 text-[#0B1528] text-sm font-medium transition-colors"
+                >
+                  <WhatsAppIcon className="w-[18px] h-[18px]" />
+                  {t.tourDetail.whatsappButton}
+                </a>
+              </div>
+
+              <div className="pt-4 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-600">
+                <CalendarCheck className="w-4 h-4 text-primary shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                <span>{t.tourDetail.confirmationNote}</span>
+              </div>
+            </div>
+          </aside>
         </div>
       </div>
     </div>

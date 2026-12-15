@@ -2,41 +2,23 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 export function TourCardSkeleton() {
   return (
-    <div className="bg-white rounded-xl shadow-md flex flex-col h-full overflow-hidden border border-gray-100">
-      <div className="relative">
-        <div className="h-56 overflow-hidden">
-          <Skeleton className="w-full h-full" />
-        </div>
-        <div className="absolute top-4 left-4 flex flex-col gap-2">
-          <Skeleton className="h-6 w-20 rounded-full" />
-        </div>
-        <div className="absolute bottom-4 right-4">
-          <Skeleton className="h-8 w-24 rounded-full" />
-        </div>
+    <div className="bg-white rounded-lg border border-slate-200/90 flex flex-col h-full overflow-hidden">
+      <div className="relative aspect-[16/10] bg-slate-100">
+        <Skeleton className="w-full h-full rounded-none" />
       </div>
       <div className="p-6 flex flex-col flex-grow">
-        <div className="mb-4">
-          <Skeleton className="h-4 w-32 mb-1" />
-          <Skeleton className="h-6 w-48 mt-1" />
+        <Skeleton className="h-3 w-24 mb-2.5" />
+        <Skeleton className="h-6 w-4/5 mb-3" />
+        <Skeleton className="h-4 w-full mb-1.5" />
+        <Skeleton className="h-4 w-2/3 mb-5" />
+        <div className="flex items-center gap-4 mb-5 mt-auto">
+          <Skeleton className="h-3.5 w-16" />
+          <Skeleton className="h-3.5 w-24" />
+          <Skeleton className="h-3.5 w-14" />
         </div>
-        <div className="flex flex-col gap-3 mb-5 flex-grow">
-          <div className="flex items-center text-gray-700">
-            <Skeleton className="w-8 h-8 rounded-full mr-3" />
-            <Skeleton className="h-4 w-32" />
-          </div>
-          <div className="flex items-center text-gray-700">
-            <Skeleton className="w-8 h-8 rounded-full mr-3" />
-            <Skeleton className="h-4 w-32" />
-          </div>
-          <div className="flex items-center text-gray-700">
-            <Skeleton className="w-8 h-8 rounded-full mr-3" />
-            <Skeleton className="h-4 w-32" />
-          </div>
-        </div>
-        <div className="border-t border-gray-200 my-4"></div>
-        <div className="flex justify-between items-center mt-auto">
-          <Skeleton className="h-8 w-24" />
-          <Skeleton className="h-8 w-20" />
+        <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+          <Skeleton className="h-5 w-20" />
+          <Skeleton className="h-11 w-24 rounded-md" />
         </div>
       </div>
     </div>

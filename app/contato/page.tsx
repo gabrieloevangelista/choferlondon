@@ -6,18 +6,21 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
 import { attractions } from "../../data/attractions"
-import { MessageCircle, Mail, Phone, MapPin } from "lucide-react"
+import { Mail, Phone, MapPin, CheckCircle2 } from "lucide-react"
+import { WhatsAppIcon } from "@/components/icons/whatsapp-icon"
+import { useLanguage } from "@/components/language-provider"
 
 export default function Contato() {
+  const { t } = useLanguage()
   const searchParams = useSearchParams()
   const tourId = searchParams.get("tour")
   const [selectedTour, setSelectedTour] = useState("")
 
-  // Adicione estados para os campos do formulário
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [whatsapp, setWhatsapp] = useState("")
   const [message, setMessage] = useState("")
+  const [submitted, setSubmitted] = useState(false)
 
   useEffect(() => {
     if (tourId) {
@@ -28,34 +31,53 @@ export default function Contato() {
     }
   }, [tourId])
 
-  // Função para enviar mensagem para o WhatsApp
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
 
-    const phoneNumber = "+447753144044"
-    let messageText = `Olá! Meu nome é ${name}.\n\n`
+    const phoneNumber = "447753144044"
+    let messageText = `${t.contactPage.nameLabel}: ${name}\n`
 
     if (selectedTour) {
-      messageText += `Estou interessado(a) no tour: ${selectedTour}\n\n`
+      messageText += `${t.contactPage.selectedTourLabel}: ${selectedTour}\n`
     }
 
-    messageText += `${message}\n\n`
-    messageText += `Meus contatos:\nEmail: ${email}\nWhatsApp: ${whatsapp}`
+    messageText += `\n${message}\n\n`
+    messageText += `${t.contactPage.emailLabel}: ${email}\nWhatsApp: ${whatsapp}`
 
-    const whatsappUrl = `https://wa.me/${phoneNumber.replace(/\+/g, "")}?text=${encodeURIComponent(messageText)}`
-    window.open(whatsappUrl, "_blank")
+    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(messageText)}`
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer")
+    setSubmitted(true)
   }
 
   return (
-    <div className="container-custom mx-auto">
-      <h1 className="text-3xl font-bold text-gray-900 mb-12 text-center">Entre em Contato</h1>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+    <div className="container-custom py-12 lg:py-16">
+      <div className="max-w-2xl mb-12">
+        <p className="editorial-kicker mb-2.5">{t.contactPage.kicker}</p>
+        <h1 className="font-display text-3xl sm:text-5xl font-medium text-[#0B1528] mb-3.5">
+          {t.contactPage.title}
+        </h1>
+        <p className="text-slate-600 text-base leading-relaxed">
+          {t.contactPage.subtitle}
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
         {/* Contact Form */}
-        <div className="bg-white p-8 rounded-xl shadow-md">
-          <form className="space-y-6" onSubmit={handleSubmit}>
+        <div className="lg:col-span-7 bg-white p-6 sm:p-8 rounded-xl border border-slate-200">
+          {submitted && (
+            <div
+              role="status"
+              className="mb-6 flex items-start gap-3 p-4 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-900 text-sm"
+            >
+              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{t.contactPage.submittedMsg}</span>
+            </div>
+          )}
+
+          <form className="space-y-5" onSubmit={handleSubmit}>
             <div>
-              <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
-                Nome
+              <label htmlFor="name" className="block text-sm font-medium text-slate-700 mb-1.5">
+                {t.contactPage.nameLabel}
               </label>
               <Input
                 type="text"
@@ -63,42 +85,49 @@ export default function Contato() {
                 name="name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                placeholder={t.contactPage.namePlaceholder}
                 required
-                className="w-full rounded-lg border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                className="w-full min-h-[44px] border-slate-300"
               />
             </div>
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
-                E-mail
-              </label>
-              <Input
-                type="email"
-                id="email"
-                name="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="w-full rounded-lg border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary"
-              />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1.5">
+                  {t.contactPage.emailLabel}
+                </label>
+                <Input
+                  type="email"
+                  id="email"
+                  name="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder={t.contactPage.emailPlaceholder}
+                  required
+                  className="w-full min-h-[44px] border-slate-300"
+                />
+              </div>
+              <div>
+                <label htmlFor="whatsapp" className="block text-sm font-medium text-slate-700 mb-1.5">
+                  {t.contactPage.whatsappLabel}
+                </label>
+                <Input
+                  type="tel"
+                  id="whatsapp"
+                  name="whatsapp"
+                  value={whatsapp}
+                  onChange={(e) => setWhatsapp(e.target.value)}
+                  placeholder="+55 11 98765-4321"
+                  required
+                  className="w-full min-h-[44px] border-slate-300 tabular-nums"
+                />
+              </div>
             </div>
-            <div>
-              <label htmlFor="whatsapp" className="block text-sm font-medium text-gray-700 mb-1">
-                WhatsApp
-              </label>
-              <Input
-                type="tel"
-                id="whatsapp"
-                name="whatsapp"
-                value={whatsapp}
-                onChange={(e) => setWhatsapp(e.target.value)}
-                required
-                className="w-full rounded-lg border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary"
-              />
-            </div>
+
             {selectedTour && (
               <div>
-                <label htmlFor="tour" className="block text-sm font-medium text-gray-700 mb-1">
-                  Tour Selecionado
+                <label htmlFor="tour" className="block text-sm font-medium text-slate-700 mb-1.5">
+                  {t.contactPage.selectedTourLabel}
                 </label>
                 <Input
                   type="text"
@@ -106,87 +135,114 @@ export default function Contato() {
                   name="tour"
                   value={selectedTour}
                   readOnly
-                  className="w-full rounded-lg border-gray-200 bg-gray-50"
+                  className="w-full min-h-[44px] border-slate-200 bg-slate-50 text-slate-700"
                 />
               </div>
             )}
+
             <div>
-              <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-1">
-                Mensagem
+              <label htmlFor="message" className="block text-sm font-medium text-slate-700 mb-1.5">
+                {t.contactPage.messageLabel}
               </label>
               <Textarea
                 id="message"
                 name="message"
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
+                placeholder={t.contactPage.messagePlaceholder}
                 required
-                className="w-full rounded-lg border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                className="w-full border-slate-300"
                 rows={5}
               />
             </div>
+
             <Button
               type="submit"
-              className="w-full bg-primary hover:bg-primary/90 text-white font-medium py-3 rounded-lg transition duration-300"
+              className="w-full min-h-[48px] bg-[#0B1528] hover:bg-primary text-white text-sm font-medium rounded-md tracking-[0.02em]"
             >
-              Enviar Mensagem
+              <WhatsAppIcon className="w-[18px] h-[18px] mr-2 text-[#E8D8BA]" />
+              {t.contactPage.submit}
             </Button>
           </form>
         </div>
 
         {/* Contact Information */}
-        <div className="space-y-8">
-          <div className="bg-white p-6 rounded-xl shadow-md">
-            <h2 className="text-xl font-bold text-gray-900 mb-6">Informações de Contato</h2>
+        <aside className="lg:col-span-5 space-y-6">
+          <div className="bg-slate-50 p-6 sm:p-7 rounded-xl border border-slate-200">
+            <h2 className="font-display text-xl font-medium text-[#0B1528] mb-5">
+              {t.contactPage.channelsTitle}
+            </h2>
             <div className="space-y-4">
-              <div className="flex items-start">
-                <MessageCircle className="w-5 h-5 text-primary mt-1 mr-3" />
+              <div className="flex items-start gap-3">
+                <WhatsAppIcon className="w-5 h-5 text-[#0B1528] mt-0.5 shrink-0" />
                 <div>
-                  <h3 className="font-medium text-gray-900">WhatsApp</h3>
-                  <p className="text-gray-600">+44 7753 144044</p>
+                  <h3 className="text-sm font-medium text-slate-900">WhatsApp</h3>
+                  <a
+                    href="https://wa.me/447753144044"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm text-slate-700 hover:text-primary transition-colors tabular-nums"
+                  >
+                    +44 7753 144044
+                  </a>
                 </div>
               </div>
-              <div className="flex items-start">
-                <Mail className="w-5 h-5 text-primary mt-1 mr-3" />
+              <div className="flex items-start gap-3">
+                <Phone className="w-5 h-5 text-[#0B1528] mt-0.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                 <div>
-                  <h3 className="font-medium text-gray-900">E-mail</h3>
-                  <p className="text-gray-600">contato@choferemLondres.com</p>
+                  <h3 className="text-sm font-medium text-slate-900">{t.contactPage.phoneLabel}</h3>
+                  <a
+                    href="tel:+447753144044"
+                    className="text-sm text-slate-700 hover:text-primary transition-colors tabular-nums"
+                  >
+                    +44 7753 144044
+                  </a>
                 </div>
               </div>
-              <div className="flex items-start">
-                <Phone className="w-5 h-5 text-primary mt-1 mr-3" />
+              <div className="flex items-start gap-3">
+                <Mail className="w-5 h-5 text-[#0B1528] mt-0.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                 <div>
-                  <h3 className="font-medium text-gray-900">Telefone</h3>
-                  <p className="text-gray-600">+44 7753 144044</p>
+                  <h3 className="text-sm font-medium text-slate-900">{t.contactPage.emailLabel}</h3>
+                  <a
+                    href="mailto:contato@choferemlondres.com"
+                    className="text-sm text-slate-700 hover:text-primary transition-colors break-all"
+                  >
+                    contato@choferemlondres.com
+                  </a>
                 </div>
               </div>
-              <div className="flex items-start">
-                <MapPin className="w-5 h-5 text-primary mt-1 mr-3" />
+              <div className="flex items-start gap-3">
+                <MapPin className="w-5 h-5 text-[#0B1528] mt-0.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                 <div>
-                  <h3 className="font-medium text-gray-900">Endereço</h3>
-                  <p className="text-gray-600">Londres, Reino Unido</p>
+                  <h3 className="text-sm font-medium text-slate-900">{t.contactPage.addressLabel}</h3>
+                  <p className="text-sm text-slate-700">
+                    94 Burrows Rd, London NW10 5SH, UK
+                  </p>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-xl shadow-md">
-            <h2 className="text-xl font-bold text-gray-900 mb-4">Horário de Atendimento</h2>
-            <div className="space-y-2">
-              <div className="flex justify-between">
-                <span className="text-gray-600">Segunda - Sexta:</span>
-                <span className="text-gray-900 font-medium">9:00 - 18:00</span>
+          <div className="bg-white p-6 sm:p-7 rounded-xl border border-slate-200">
+            <h2 className="font-display text-xl font-medium text-[#0B1528] mb-4">
+              {t.contactPage.hoursTitle}
+            </h2>
+            <dl className="divide-y divide-slate-100 text-sm">
+              <div className="flex justify-between py-2.5">
+                <dt className="text-slate-600">{t.contactPage.monFri}</dt>
+                <dd className="text-slate-900 font-medium tabular-nums">09:00 - 18:00</dd>
               </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600">Sábado:</span>
-                <span className="text-gray-900 font-medium">10:00 - 16:00</span>
+              <div className="flex justify-between py-2.5">
+                <dt className="text-slate-600">{t.contactPage.saturday}</dt>
+                <dd className="text-slate-900 font-medium tabular-nums">10:00 - 16:00</dd>
               </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600">Domingo:</span>
-                <span className="text-gray-900 font-medium">Fechado</span>
+              <div className="flex justify-between py-2.5">
+                <dt className="text-slate-600">{t.contactPage.sunday}</dt>
+                <dd className="text-slate-900 font-medium">{t.contactPage.byAppointment}</dd>
               </div>
-            </div>
+            </dl>
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   )
