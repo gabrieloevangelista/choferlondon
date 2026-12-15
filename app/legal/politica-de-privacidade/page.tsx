@@ -1,10 +1,8 @@
-import { LayoutWrapper } from "../../../components/layout-wrapper"
 import Link from "next/link"
 
 export default function PoliticaDePrivacidade() {
   return (
-    <LayoutWrapper>
-      <div className="container-custom py-16">
+    <div className="container-custom py-16">
         <div className="max-w-4xl mx-auto bg-white p-8 rounded-xl shadow-md">
           <h1 className="text-3xl font-bold text-primary mb-8">Política de Privacidade</h1>
 
@@ -136,6 +134,5 @@ export default function PoliticaDePrivacidade() {
           </div>
         </div>
       </div>
-    </LayoutWrapper>
   )
 }

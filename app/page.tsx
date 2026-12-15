@@ -7,16 +7,11 @@ import { TourCard } from "../components/tour-card"
 import { TourCardSkeleton } from "../components/tour-card-skeleton"
 import { WhatsAppIcon } from "../components/icons/whatsapp-icon"
 import { useLanguage } from "../components/language-provider"
+import { buildWhatsAppUrl } from "@/lib/contact"
 import { cn } from "@/lib/utils"
 import { getTours } from "../services/tour-service"
 import type { TouristAttraction } from "../types/tourist-attraction"
 import { ArrowRight, Volume2, VolumeX } from "lucide-react"
-
-const WHATSAPP_NUMBER = "447753144044"
-
-function buildWhatsAppUrl(message: string) {
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
-}
 
 const thematicTourMedia: Record<string, { image: string; featured: boolean }> = {
   pubs: {
@@ -46,7 +41,7 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
   const [attractions, setAttractions] = useState<TouristAttraction[]>([])
-  const [isMuted, setIsMuted] = useState(true)
+  const [isMuted, setIsMuted] = useState(false)
   const videoRef = useRef<HTMLVideoElement>(null)
 
   const loadTours = useCallback(async () => {
@@ -67,10 +62,29 @@ export default function Home() {
     loadTours()
   }, [loadTours])
 
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+
+    video.muted = false
+    const playPromise = video.play()
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {
+        // Browsers may block unmuted autoplay before first interaction
+        video.muted = true
+        setIsMuted(true)
+        video.play().catch(() => {})
+      })
+    }
+  }, [])
+
   const toggleAudio = () => {
     if (!videoRef.current) return
     const nextMuted = !videoRef.current.muted
     videoRef.current.muted = nextMuted
+    if (!nextMuted && videoRef.current.paused) {
+      videoRef.current.play().catch(() => {})
+    }
     setIsMuted(nextMuted)
   }
 
@@ -90,7 +104,7 @@ export default function Home() {
             className="w-full h-full object-cover"
             autoPlay
             loop
-            muted
+            muted={isMuted}
             playsInline
             preload="auto"
           />
@@ -102,6 +116,23 @@ export default function Home() {
             aria-hidden="true"
             className="absolute inset-0 bg-gradient-to-t from-[#0B1528]/80 via-transparent to-[#0B1528]/25"
           />
+        </div>
+
+        {/* Clean Glass Pill Audio Toggle — Top Right */}
+        <div className="absolute top-5 right-5 sm:top-6 sm:right-6 z-20">
+          <button
+            type="button"
+            onClick={toggleAudio}
+            aria-pressed={!isMuted}
+            aria-label={isMuted ? t.home.audioEnable : t.home.audioMute}
+            className="w-11 h-11 rounded-full bg-white/10 backdrop-blur-md border border-white/25 text-white/90 hover:text-white hover:bg-white/20 hover:border-white/40 inline-flex items-center justify-center transition-all active:scale-[0.97]"
+          >
+            {isMuted ? (
+              <VolumeX className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+            ) : (
+              <Volume2 className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+            )}
+          </button>
         </div>
 
         {/* Hero Copy */}
@@ -128,7 +159,7 @@ export default function Home() {
                 <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
               </Link>
               <a
-                href={buildWhatsAppUrl(t.home.heroWhatsapp)}
+                href={buildWhatsAppUrl(t.home.heroWhatsapp, "Site - Home Hero")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-7 py-3 rounded-md bg-[#0B1528]/55 backdrop-blur-sm border border-white/25 text-white text-sm font-medium tracking-[0.03em] hover:bg-white/15 hover:border-[#E8D8BA]/60 active:scale-[0.98] transition-all"
@@ -140,7 +171,7 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Bottom Architectural Strip + Discreet Audio Toggle */}
+        {/* Bottom Architectural Strip */}
         <div className="relative z-10 border-t border-white/15 bg-[#0B1528]/45 backdrop-blur-sm">
           <div className="container-custom py-4 flex items-center justify-between gap-6">
             <div className="hidden md:flex items-center gap-8 text-xs text-slate-200/90 tracking-[0.04em]">
@@ -153,22 +184,6 @@ export default function Home() {
             <p className="md:hidden text-xs text-slate-200/90">
               {t.home.stripMobile}
             </p>
-
-            <div className="flex items-center shrink-0">
-              <button
-                type="button"
-                onClick={toggleAudio}
-                aria-pressed={!isMuted}
-                aria-label={isMuted ? t.home.audioEnable : t.home.audioMute}
-                className="w-11 h-11 rounded-full text-white/60 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors"
-              >
-                {isMuted ? (
-                  <VolumeX className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
-                ) : (
-                  <Volume2 className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
-                )}
-              </button>
-            </div>
           </div>
         </div>
       </section>
@@ -214,7 +229,7 @@ export default function Home() {
                   {t.home.featuredRetry}
                 </button>
                 <a
-                  href={buildWhatsAppUrl(t.home.featuredWhatsappMsg)}
+                  href={buildWhatsAppUrl(t.home.featuredWhatsappMsg, "Site - Home Destaques")}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-md border border-slate-300 bg-white text-[#0B1528] text-sm font-medium hover:bg-slate-50 transition-colors"
@@ -262,6 +277,7 @@ export default function Home() {
               const media = thematicTourMedia[tour.id]
               const whatsappUrl = buildWhatsAppUrl(
                 `${t.home.thematicWhatsappPrefix} "${tour.title}". ${t.home.thematicWhatsappSuffix}`,
+                `Site - Roteiro Temático (${tour.title})`,
               )
               return (
                 <a
@@ -391,7 +407,7 @@ export default function Home() {
                 {t.home.ctaPrimary}
               </Link>
               <a
-                href={buildWhatsAppUrl(t.home.ctaWhatsappMsg)}
+                href={buildWhatsAppUrl(t.home.ctaWhatsappMsg, "Site - Home Faixa CTA")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-6 py-3 rounded-md bg-white/[0.08] border border-white/20 text-white text-sm font-medium hover:bg-white/[0.15] hover:border-[#E8D8BA]/60 transition-colors"

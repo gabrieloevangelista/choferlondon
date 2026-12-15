@@ -45,4 +45,5 @@ export interface TouristAttraction {
   faqs?: FAQ[]
   rating?: number
   reviewCount?: number
+  googleReviewsUrl?: string
 }

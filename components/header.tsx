@@ -10,6 +10,7 @@ import { Logo } from "./logo"
 import { WhatsAppIcon } from "./icons/whatsapp-icon"
 import { useLanguage } from "./language-provider"
 import { LOCALES } from "@/lib/i18n"
+import { buildWhatsAppUrl } from "@/lib/contact"
 
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false)
@@ -47,8 +48,10 @@ export function Header() {
     <>
       <header
         className={cn(
-          "fixed top-0 left-0 right-0 z-40 w-full bg-white/95 backdrop-blur-md transition-all duration-300 border-b",
-          isScrolled ? "border-slate-200/90 shadow-sm" : "border-slate-200/50",
+          "fixed top-0 left-0 right-0 z-40 w-full backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 border-b",
+          isScrolled
+            ? "bg-white/75 border-slate-200/70 shadow-[0_8px_30px_-10px_rgba(11,21,40,0.14)]"
+            : "bg-white/60 border-white/40",
         )}
       >
         <div className="container-custom">
@@ -56,19 +59,11 @@ export function Header() {
             {/* Brand */}
             <Link
               href="/"
-              className="flex items-center gap-3 group shrink-0"
+              className="flex items-center group shrink-0"
               aria-label={t.brand.homeAria}
             >
-              <div className="relative w-12 h-12 sm:w-14 sm:h-14 transition-transform duration-300 group-hover:scale-[1.02]">
+              <div className="relative w-14 h-14 transition-transform duration-300 group-hover:scale-[1.03]">
                 <Logo />
-              </div>
-              <div className="hidden sm:flex flex-col">
-                <span className="font-display text-xl font-semibold tracking-tight text-[#0B1528] leading-none">
-                  {t.brand.name}
-                </span>
-                <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-500 mt-1">
-                  {t.brand.subtitle}
-                </span>
               </div>
             </Link>
 
@@ -145,7 +140,7 @@ export function Header() {
               </button>
 
               <a
-                href={`https://wa.me/447753144044?text=${encodeURIComponent(t.nav.conciergeWhatsapp)}`}
+                href={buildWhatsAppUrl(t.nav.conciergeWhatsapp, "Site - Header")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hidden lg:inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-md bg-[#0B1528] text-white text-[13px] font-medium tracking-[0.02em] hover:bg-primary active:scale-[0.98] transition-all shrink-0"

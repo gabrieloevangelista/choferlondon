@@ -1,9 +1,6 @@
-import { LayoutWrapper } from "../../../components/layout-wrapper"
-
 export default function PoliticaDeCancelamento() {
   return (
-    <LayoutWrapper>
-      <div className="container-custom py-16">
+    <div className="container-custom py-16">
         <div className="max-w-4xl mx-auto bg-white p-8 rounded-xl shadow-md">
           <h1 className="text-3xl font-bold text-gray-900 mb-8">Política de Cancelamento</h1>
 
@@ -119,11 +116,10 @@ export default function PoliticaDeCancelamento() {
             <h2 className="text-xl font-bold text-gray-900 mt-8 mb-4">8. Contato</h2>
             <p className="text-gray-600 mb-4">
               Para solicitar um cancelamento ou alteração, entre em contato conosco o mais rápido possível através do
-              e-mail bookings@choferemlondres.com ou pelo telefone +44 20 1234 5678.
+              e-mail contato@choferemlondres.com ou pelo telefone +44 7753 144044.
             </p>
           </div>
         </div>
       </div>
-    </LayoutWrapper>
   )
 }

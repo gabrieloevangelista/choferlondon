@@ -13,7 +13,7 @@ function mapTourRow(tour: TourRow): TouristAttraction {
     id: tour.id,
     name: tour.name,
     image: tour.image_url || "",
-    duration: `${tour.duration} horas`,
+    duration: tour.duration_label || `${tour.duration} horas`,
     price: Number(tour.price),
     category: tour.category as TouristAttraction["category"],
     isPromotional: Boolean(tour.is_promotion),
@@ -21,6 +21,9 @@ function mapTourRow(tour: TourRow): TouristAttraction {
     description: tour.description,
     shortDescription: tour.short_description ?? undefined,
     slug: tour.slug || "",
+    rating: tour.google_rating ?? 5.0,
+    reviewCount: tour.google_reviews_count ?? undefined,
+    googleReviewsUrl: tour.google_reviews_url ?? undefined,
   }
 }
 

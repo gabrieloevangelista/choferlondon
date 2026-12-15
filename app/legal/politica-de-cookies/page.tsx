@@ -1,9 +1,6 @@
-import { LayoutWrapper } from "../../../components/layout-wrapper"
-
 export default function PoliticaDeCookies() {
   return (
-    <LayoutWrapper>
-      <div className="container-custom py-16">
+    <div className="container-custom py-16">
         <div className="max-w-4xl mx-auto bg-white p-8 rounded-xl shadow-md">
           <h1 className="text-3xl font-bold text-gray-900 mb-8">Política de Cookies</h1>
 
@@ -83,11 +80,10 @@ export default function PoliticaDeCookies() {
             <h2 className="text-xl font-bold text-gray-900 mt-8 mb-4">6. Contato</h2>
             <p className="text-gray-600 mb-4">
               Se você tiver dúvidas sobre nossa Política de Cookies, entre em contato conosco através do e-mail
-              info@choferemlondres.com ou pelo telefone +44 20 1234 5678.
+              contato@choferemlondres.com ou pelo telefone +44 7753 144044.
             </p>
           </div>
         </div>
       </div>
-    </LayoutWrapper>
   )
 }

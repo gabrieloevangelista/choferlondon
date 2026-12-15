@@ -6,6 +6,7 @@ import { Clock, Users, Calendar } from "lucide-react"
 import type { TouristAttraction } from "../types/tourist-attraction"
 import { cn } from "@/lib/utils"
 import { useLanguage } from "./language-provider"
+import { GoogleRatingBadge } from "./google-rating-badge"
 
 interface TourCardProps {
   tour: TouristAttraction
@@ -75,11 +76,19 @@ export function TourCard({ tour, className }: TourCardProps) {
       </Link>
 
       <div className="p-6 flex flex-col flex-grow">
-        <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#8E6F3E] mb-2">
-          {tour.category}
-        </p>
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#8E6F3E]">
+            {tour.category}
+          </p>
+          <GoogleRatingBadge
+            rating={tour.rating}
+            reviewCount={tour.reviewCount}
+            reviewsUrl={tour.googleReviewsUrl}
+            compact
+          />
+        </div>
 
-        <h3 className="font-display text-2xl font-medium text-[#0B1528] leading-snug mb-2.5 group-hover:text-primary transition-colors">
+        <h3 className="font-display text-xl font-medium text-[#0B1528] leading-snug mb-2.5 line-clamp-2 group-hover:text-primary transition-colors">
           <Link href={`/tour/${tour.slug}`} className="hover:underline underline-offset-4">
             {tour.name}
           </Link>

@@ -3,7 +3,9 @@
 import Link from "next/link"
 import Image from "next/image"
 import { Mail, Phone, MapPin } from "lucide-react"
+import { WhatsAppIcon } from "./icons/whatsapp-icon"
 import { useLanguage } from "./language-provider"
+import { buildWhatsAppUrl, CONTACT_EMAIL, PHONE_DISPLAY, PHONE_HREF } from "@/lib/contact"
 
 export function Footer() {
   const currentYear = new Date().getFullYear()
@@ -95,14 +97,28 @@ export function Footer() {
             </h3>
             <ul className="space-y-4">
               <li className="flex items-start gap-3">
-                <Phone className="w-4 h-4 text-[#D4BC91] mt-1 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                <WhatsAppIcon className="w-4 h-4 text-[#D4BC91] mt-1 shrink-0" />
                 <div>
-                  <p className="text-xs text-slate-400">{t.footer.phoneLabel}</p>
+                  <p className="text-xs text-slate-400">WhatsApp</p>
                   <a
-                    href="tel:+447753144044"
+                    href={buildWhatsAppUrl(t.nav.conciergeWhatsapp, "Site - Rodapé")}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="text-sm text-white hover:text-[#E8D8BA] transition-colors tabular-nums"
                   >
-                    +44 7753 144044
+                    {PHONE_DISPLAY}
+                  </a>
+                </div>
+              </li>
+              <li className="flex items-start gap-3">
+                <Phone className="w-4 h-4 text-[#D4BC91] mt-1 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                <div>
+                  <p className="text-xs text-slate-400">{t.contactPage.phoneLabel}</p>
+                  <a
+                    href={PHONE_HREF}
+                    className="text-sm text-white hover:text-[#E8D8BA] transition-colors tabular-nums"
+                  >
+                    {PHONE_DISPLAY}
                   </a>
                 </div>
               </li>
@@ -111,10 +127,10 @@ export function Footer() {
                 <div>
                   <p className="text-xs text-slate-400">{t.footer.emailLabel}</p>
                   <a
-                    href="mailto:contato@choferemlondres.com"
+                    href={`mailto:${CONTACT_EMAIL}`}
                     className="text-sm text-white hover:text-[#E8D8BA] transition-colors break-all"
                   >
-                    contato@choferemlondres.com
+                    {CONTACT_EMAIL}
                   </a>
                 </div>
               </li>

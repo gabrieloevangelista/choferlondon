@@ -1,11 +1,9 @@
-import { LayoutWrapper } from "../../components/layout-wrapper"
 import Link from "next/link"
 import { FileText, Shield, Calendar, Cookie } from "lucide-react"
 
 export default function Legal() {
   return (
-    <LayoutWrapper>
-      <div className="container-custom py-16">
+    <div className="container-custom py-16">
         <h1 className="text-3xl font-bold text-primary mb-12 text-center">Informações Legais</h1>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
@@ -62,6 +60,5 @@ export default function Legal() {
           </Link>
         </div>
       </div>
-    </LayoutWrapper>
   )
 }

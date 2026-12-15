@@ -7,8 +7,11 @@ export async function GET() {
     const rows = await sql`
       SELECT *
       FROM tours
-      WHERE is_active IS NOT FALSE
-      ORDER BY name ASC
+      WHERE (
+        is_active = true
+        OR (status = 'programado' AND publicar_em IS NOT NULL AND publicar_em <= NOW())
+      )
+      ORDER BY is_featured DESC, name ASC
     `
 
     const tours = rows.map((row) => normalizeTourRow(row))

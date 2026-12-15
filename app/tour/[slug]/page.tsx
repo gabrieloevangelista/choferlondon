@@ -19,7 +19,9 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ImageSlider } from "@/components/image-slider"
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon"
+import { GoogleRatingBadge } from "@/components/google-rating-badge"
 import { useLanguage } from "@/components/language-provider"
+import { buildWhatsAppUrl } from "@/lib/contact"
 
 interface PageProps {
   params: Promise<{
@@ -97,9 +99,10 @@ export default function TourDetails({ params }: PageProps) {
     }
   }
 
-  const whatsappUrl = `https://wa.me/447753144044?text=${encodeURIComponent(
+  const whatsappUrl = buildWhatsAppUrl(
     `${t.tourDetail.whatsappPrefix} ${tour.name} (${tour.duration} - £${tour.price}).`,
-  )}`
+    `Site - Página do Tour (${tour.name})`,
+  )
 
   return (
     <div className="w-full overflow-x-hidden">
@@ -165,17 +168,24 @@ export default function TourDetails({ params }: PageProps) {
                 <dt className="sr-only">{t.tourDetail.categoryLabel}</dt>
                 <dd>{tour.category}</dd>
               </div>
+              <div className="sm:ml-auto">
+                <GoogleRatingBadge
+                  rating={tour.rating}
+                  reviewCount={tour.reviewCount}
+                  reviewsUrl={tour.googleReviewsUrl}
+                />
+              </div>
             </dl>
 
             <Tabs defaultValue="details" className="w-full">
-              <TabsList className="grid grid-cols-3 w-full bg-slate-100 p-1 rounded-lg">
-                <TabsTrigger value="details" className="min-h-[40px]">
+              <TabsList className="grid grid-cols-3 w-full gap-1">
+                <TabsTrigger value="details" className="min-h-[44px]">
                   {t.tourDetail.tabDetails}
                 </TabsTrigger>
-                <TabsTrigger value="itinerary" className="min-h-[40px]">
+                <TabsTrigger value="itinerary" className="min-h-[44px]">
                   {t.tourDetail.tabItinerary}
                 </TabsTrigger>
-                <TabsTrigger value="faq" className="min-h-[40px]">
+                <TabsTrigger value="faq" className="min-h-[44px]">
                   {t.tourDetail.tabFaq}
                 </TabsTrigger>
               </TabsList>

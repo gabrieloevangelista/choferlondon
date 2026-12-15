@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Plane, Calendar, Users, Luggage, CreditCard, AlertCircle } from "lucide-react"
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon"
 import { useLanguage } from "@/components/language-provider"
+import { buildWhatsAppUrl } from "@/lib/contact"
 import { useState, type FormEvent } from "react"
 import { loadStripe } from "@stripe/stripe-js"
 import { Elements } from "@stripe/react-stripe-js"
@@ -23,7 +24,13 @@ const airports = [
 ]
 
 export default function Transfer() {
-  const { t } = useLanguage()
+  const { locale, t } = useLanguage()
+  const unitLabels =
+    locale === "en"
+      ? { p1: "passenger", pN: "passengers", l0: "No luggage", l1: "bag", lN: "bags" }
+      : locale === "es"
+        ? { p1: "pasajero", pN: "pasajeros", l0: "Sin maletas", l1: "maleta", lN: "maletas" }
+        : { p1: "passageiro", pN: "passageiros", l0: "Sem malas", l1: "mala", lN: "malas" }
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [airport, setAirport] = useState("")
@@ -117,7 +124,7 @@ export default function Transfer() {
     messageText += `WhatsApp: ${whatsapp}\n`
     messageText += `£${transferPrice}\n`
 
-    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(messageText)}`
+    const whatsappUrl = buildWhatsAppUrl(messageText, `Site - Transfer (${selectedAirport})`)
     window.open(whatsappUrl, "_blank", "noopener,noreferrer")
   }
 
@@ -266,33 +273,42 @@ export default function Transfer() {
                     <label htmlFor="passengers" className="block text-sm font-medium text-slate-700 mb-1.5">
                       {t.transferPage.passengersLabel}
                     </label>
-                    <Input
-                      type="number"
-                      id="passengers"
-                      name="passengers"
-                      value={passengers}
-                      onChange={(e) => setPassengers(e.target.value)}
-                      min="1"
-                      max="8"
-                      required
-                      className="w-full min-h-[44px] border-slate-300 tabular-nums"
-                    />
+                    <Select name="passengers" value={passengers} onValueChange={setPassengers}>
+                      <SelectTrigger
+                        id="passengers"
+                        className="w-full min-h-[44px] border-slate-300 bg-white tabular-nums"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="bg-white">
+                        {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                          <SelectItem key={n} value={String(n)}>
+                            {n} {n === 1 ? unitLabels.p1 : unitLabels.pN}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                   <div>
                     <label htmlFor="luggage" className="block text-sm font-medium text-slate-700 mb-1.5">
                       {t.transferPage.luggageLabel}
                     </label>
-                    <Input
-                      type="number"
-                      id="luggage"
-                      name="luggage"
-                      value={luggage}
-                      onChange={(e) => setLuggage(e.target.value)}
-                      min="0"
-                      max="9"
-                      required
-                      className="w-full min-h-[44px] border-slate-300 tabular-nums"
-                    />
+                    <Select name="luggage" value={luggage} onValueChange={setLuggage}>
+                      <SelectTrigger
+                        id="luggage"
+                        className="w-full min-h-[44px] border-slate-300 bg-white tabular-nums"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="bg-white">
+                        <SelectItem value="0">{unitLabels.l0}</SelectItem>
+                        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+                          <SelectItem key={n} value={String(n)}>
+                            {n} {n === 1 ? unitLabels.l1 : unitLabels.lN}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 

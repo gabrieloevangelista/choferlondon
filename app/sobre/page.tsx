@@ -5,6 +5,7 @@ import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon"
 import { useLanguage } from "@/components/language-provider"
+import { buildWhatsAppUrl } from "@/lib/contact"
 
 export default function Sobre() {
   const { t } = useLanguage()
@@ -53,7 +54,7 @@ export default function Sobre() {
               <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
             </Link>
             <a
-              href={`https://wa.me/447753144044?text=${encodeURIComponent(t.nav.conciergeWhatsapp)}`}
+              href={buildWhatsAppUrl(t.nav.conciergeWhatsapp, "Site - Quem Somos")}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-md border border-slate-300 bg-white text-[#0B1528] text-sm font-medium hover:bg-slate-50 transition-colors"

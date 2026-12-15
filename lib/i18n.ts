@@ -10,7 +10,7 @@ export const translations = {
   pt: {
     brand: {
       name: "Chofer em Londres",
-      subtitle: "Private Chauffeur · London",
+      subtitle: "Private Chauffeur",
       since: "Private Chauffeur · Desde 2005",
       homeAria: "Chofer em Londres - Página inicial",
       skipToContent: "Pular para o conteúdo principal",
@@ -31,7 +31,7 @@ export const translations = {
     },
     footer: {
       description:
-        "Serviço privativo de motorista particular brasileiro em Londres. Discrição, pontualidade britânica e hospitalidade sob medida para transfers de aeroporto e roteiros exclusivos para até 8 passageiros.",
+        "Serviço privativo de motorista particular brasileiro em Londres. Exclusividade, pontualidade britânica e hospitalidade sob medida para transfers de aeroporto e roteiros exclusivos para até 8 passageiros.",
       navigationTitle: "Navegação",
       toursLink: "Roteiros Privativos",
       transferLink: "Transfers de Aeroporto",
@@ -71,8 +71,8 @@ export const translations = {
       book: "Reservar",
     },
     home: {
-      heroKicker: "Private Chauffeur · Londres",
-      heroTitlePrefix: "Londres com a discrição de um",
+      heroKicker: "Private Chauffeur",
+      heroTitlePrefix: "Londres com a exclusividade de um",
       heroTitleItalic: "chauffeur particular",
       heroSubtitle:
         "Motoristas brasileiros dedicados para transfers de aeroporto e roteiros privativos em veículos executivos para até 8 passageiros.",
@@ -143,7 +143,7 @@ export const translations = {
       standards: [
         {
           number: "01",
-          title: "Hospitalidade brasileira com discrição britânica",
+          title: "Hospitalidade brasileira com elegância britânica",
           description:
             "Motoristas brasileiros residentes em Londres que conduzem cada trajeto com pontualidade, postura executiva e domínio das melhores rotas da cidade.",
         },
@@ -342,7 +342,7 @@ export const translations = {
   en: {
     brand: {
       name: "Chofer em Londres",
-      subtitle: "Private Chauffeur · London",
+      subtitle: "Private Chauffeur",
       since: "Private Chauffeur · Since 2005",
       homeAria: "Chofer em Londres - Home",
       skipToContent: "Skip to main content",
@@ -403,7 +403,7 @@ export const translations = {
       book: "Reserve",
     },
     home: {
-      heroKicker: "Private Chauffeur · London",
+      heroKicker: "Private Chauffeur",
       heroTitlePrefix: "London with the discretion of a",
       heroTitleItalic: "private chauffeur",
       heroSubtitle:
@@ -674,7 +674,7 @@ export const translations = {
   es: {
     brand: {
       name: "Chofer em Londres",
-      subtitle: "Private Chauffeur · London",
+      subtitle: "Private Chauffeur",
       since: "Private Chauffeur · Desde 2005",
       homeAria: "Chofer em Londres - Inicio",
       skipToContent: "Saltar al contenido principal",
@@ -735,7 +735,7 @@ export const translations = {
       book: "Reservar",
     },
     home: {
-      heroKicker: "Private Chauffeur · Londres",
+      heroKicker: "Private Chauffeur",
       heroTitlePrefix: "Londres con la discreción de un",
       heroTitleItalic: "chofer particular",
       heroSubtitle:

@@ -9,6 +9,7 @@ import { attractions } from "../../data/attractions"
 import { Mail, Phone, MapPin, CheckCircle2 } from "lucide-react"
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon"
 import { useLanguage } from "@/components/language-provider"
+import { buildWhatsAppUrl, CONTACT_EMAIL, PHONE_DISPLAY, PHONE_HREF } from "@/lib/contact"
 
 export default function Contato() {
   const { t } = useLanguage()
@@ -34,7 +35,6 @@ export default function Contato() {
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
 
-    const phoneNumber = "447753144044"
     let messageText = `${t.contactPage.nameLabel}: ${name}\n`
 
     if (selectedTour) {
@@ -44,7 +44,7 @@ export default function Contato() {
     messageText += `\n${message}\n\n`
     messageText += `${t.contactPage.emailLabel}: ${email}\nWhatsApp: ${whatsapp}`
 
-    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(messageText)}`
+    const whatsappUrl = buildWhatsAppUrl(messageText, "Site - Formulário de Contato")
     window.open(whatsappUrl, "_blank", "noopener,noreferrer")
     setSubmitted(true)
   }
@@ -178,12 +178,12 @@ export default function Contato() {
                 <div>
                   <h3 className="text-sm font-medium text-slate-900">WhatsApp</h3>
                   <a
-                    href="https://wa.me/447753144044"
+                    href={buildWhatsAppUrl(t.nav.conciergeWhatsapp, "Site - Página Contato")}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-sm text-slate-700 hover:text-primary transition-colors tabular-nums"
                   >
-                    +44 7753 144044
+                    {PHONE_DISPLAY}
                   </a>
                 </div>
               </div>
@@ -192,10 +192,10 @@ export default function Contato() {
                 <div>
                   <h3 className="text-sm font-medium text-slate-900">{t.contactPage.phoneLabel}</h3>
                   <a
-                    href="tel:+447753144044"
+                    href={PHONE_HREF}
                     className="text-sm text-slate-700 hover:text-primary transition-colors tabular-nums"
                   >
-                    +44 7753 144044
+                    {PHONE_DISPLAY}
                   </a>
                 </div>
               </div>
@@ -204,10 +204,10 @@ export default function Contato() {
                 <div>
                   <h3 className="text-sm font-medium text-slate-900">{t.contactPage.emailLabel}</h3>
                   <a
-                    href="mailto:contato@choferemlondres.com"
+                    href={`mailto:${CONTACT_EMAIL}`}
                     className="text-sm text-slate-700 hover:text-primary transition-colors break-all"
                   >
-                    contato@choferemlondres.com
+                    {CONTACT_EMAIL}
                   </a>
                 </div>
               </div>
