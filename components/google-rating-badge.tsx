@@ -3,6 +3,7 @@
 import { Star } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useLanguage } from "./language-provider"
+import { TRIPADVISOR_REVIEWS_URL } from "@/lib/contact"
 
 interface GoogleRatingBadgeProps {
   rating?: number
@@ -11,9 +12,6 @@ interface GoogleRatingBadgeProps {
   compact?: boolean
   className?: string
 }
-
-export const TRIPADVISOR_REVIEWS_URL =
-  "https://www.tripadvisor.com.br/Attraction_Review-g186338-d10820436-Reviews-Chofer_Em_Londres-London_England.html"
 
 const labelByLocale = {
   pt: {

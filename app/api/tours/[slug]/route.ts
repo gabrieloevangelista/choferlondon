@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb, normalizeTourRow } from "@/lib/db"
+import { getFallbackActiveTours } from "@/lib/catalog-fallback"
 
 interface RouteParams {
   params: Promise<{ slug: string }>
@@ -8,9 +9,24 @@ interface RouteParams {
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
+function findFallbackTour(slug: string) {
+  return getFallbackActiveTours().find(
+    (tour) => tour.slug === slug || tour.id === slug,
+  )
+}
+
 export async function GET(_request: NextRequest, { params }: RouteParams) {
+  const { slug } = await params
+
   try {
-    const { slug } = await params
+    if (!process.env.DATABASE_URL && !process.env.POSTGRES_URL) {
+      const fallback = findFallbackTour(slug)
+      if (!fallback) {
+        return NextResponse.json({ error: "Tour não encontrado" }, { status: 404 })
+      }
+      return NextResponse.json(fallback)
+    }
+
     const sql = getDb()
 
     let rows = await sql`
@@ -40,7 +56,11 @@ export async function GET(_request: NextRequest, { params }: RouteParams) {
 
     return NextResponse.json(tour)
   } catch (error) {
-    console.error("Erro ao buscar tour por slug no Neon:", error)
+    console.error("Erro ao buscar tour por slug no Neon (usando fallback):", error)
+    const fallback = findFallbackTour(slug)
+    if (fallback) {
+      return NextResponse.json(fallback)
+    }
     return NextResponse.json(
       { error: "Erro interno do servidor" },
       { status: 500 },

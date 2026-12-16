@@ -17,6 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { getTourBySlug } from "@/services/tour-service"
 import type { TouristAttraction } from "@/types/tourist-attraction"
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon"
+import { LgpdConsentCheckbox } from "@/components/lgpd-consent-checkbox"
 import { useLanguage } from "@/components/language-provider"
 import { buildWhatsAppUrl } from "@/lib/contact"
 import {
@@ -169,6 +170,7 @@ export default function CheckoutPage({ params }: PageProps) {
   const [luggage, setLuggage] = useState("0")
   const [hotel, setHotel] = useState("")
   const [notes, setNotes] = useState("")
+  const [lgpdAccepted, setLgpdAccepted] = useState(false)
 
   const minDate = new Date().toISOString().split("T")[0]
 
@@ -472,6 +474,12 @@ export default function CheckoutPage({ params }: PageProps) {
                   className="w-full border-slate-300"
                 />
               </div>
+
+              <LgpdConsentCheckbox
+                id="booking-lgpd"
+                checked={lgpdAccepted}
+                onChange={setLgpdAccepted}
+              />
 
               <button
                 type="submit"

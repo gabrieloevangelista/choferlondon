@@ -66,6 +66,7 @@ export default function Home() {
     const video = videoRef.current
     if (!video) return
 
+    video.volume = 0.2
     video.muted = false
     const playPromise = video.play()
     if (playPromise !== undefined) {
@@ -81,6 +82,7 @@ export default function Home() {
   const toggleAudio = () => {
     if (!videoRef.current) return
     const nextMuted = !videoRef.current.muted
+    videoRef.current.volume = 0.2
     videoRef.current.muted = nextMuted
     if (!nextMuted && videoRef.current.paused) {
       videoRef.current.play().catch(() => {})

@@ -6,6 +6,7 @@ import { Header } from "./header"
 import { Footer } from "./footer"
 import { MobileTabbar } from "./mobile-tabbar"
 import { FloatingContactButton } from "./floating-contact-button"
+import { LgpdConsentBanner } from "./lgpd-consent-banner"
 import { ClientOnly } from "./client-only"
 import { LanguageProvider, useLanguage } from "./language-provider"
 
@@ -39,6 +40,7 @@ function LayoutShell({ children, noPaddingTop = false }: LayoutWrapperProps) {
         <ClientOnly>
           <MobileTabbar />
           <FloatingContactButton />
+          <LgpdConsentBanner />
         </ClientOnly>
       )}
     </div>

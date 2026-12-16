@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button"
 import { Plane, Calendar, Users, Luggage, CreditCard, AlertCircle } from "lucide-react"
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon"
+import { LgpdConsentCheckbox } from "@/components/lgpd-consent-checkbox"
 import { useLanguage } from "@/components/language-provider"
 import { buildWhatsAppUrl } from "@/lib/contact"
 import { useState, type FormEvent } from "react"
@@ -45,6 +46,7 @@ export default function Transfer() {
   const [showPaymentForm, setShowPaymentForm] = useState(false)
   const [clientSecret, setClientSecret] = useState<string | null>(null)
   const [isProcessing, setIsProcessing] = useState(false)
+  const [lgpdAccepted, setLgpdAccepted] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
 
   const selectedAirportData = airports.find((a) => a.value === airport)
@@ -398,6 +400,12 @@ export default function Transfer() {
                     </button>
                   </div>
                 </fieldset>
+
+                <LgpdConsentCheckbox
+                  id="transfer-lgpd"
+                  checked={lgpdAccepted}
+                  onChange={setLgpdAccepted}
+                />
 
                 <Button
                   type="submit"

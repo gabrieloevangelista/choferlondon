@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { attractions } from "../../data/attractions"
 import { Mail, Phone, MapPin, CheckCircle2 } from "lucide-react"
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon"
+import { LgpdConsentCheckbox } from "@/components/lgpd-consent-checkbox"
 import { useLanguage } from "@/components/language-provider"
 import { buildWhatsAppUrl, CONTACT_EMAIL, PHONE_DISPLAY, PHONE_HREF } from "@/lib/contact"
 
@@ -21,6 +22,7 @@ export default function Contato() {
   const [email, setEmail] = useState("")
   const [whatsapp, setWhatsapp] = useState("")
   const [message, setMessage] = useState("")
+  const [lgpdAccepted, setLgpdAccepted] = useState(false)
   const [submitted, setSubmitted] = useState(false)
 
   useEffect(() => {
@@ -155,6 +157,12 @@ export default function Contato() {
                 rows={5}
               />
             </div>
+
+            <LgpdConsentCheckbox
+              id="contact-lgpd"
+              checked={lgpdAccepted}
+              onChange={setLgpdAccepted}
+            />
 
             <Button
               type="submit"
