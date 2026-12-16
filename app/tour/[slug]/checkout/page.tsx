@@ -39,9 +39,9 @@ const WHATSAPP_NUMBER = "447753144044"
 
 const copyByLocale = {
   pt: {
-    back: "Voltar ao roteiro",
+    back: "Voltar ao tour",
     kicker: "Reserva Privativa",
-    title: "Confirmar roteiro",
+    title: "Confirmar tour",
     subtitle:
       "Preencha os dados da sua viagem. Ao enviar, abrimos uma conversa no WhatsApp com o resumo completo pronto para nossa equipe em Londres.",
     name: "Nome completo",
@@ -64,7 +64,7 @@ const copyByLocale = {
     notesPlaceholder: "Horário preferido, crianças, paradas especiais ou número de voo...",
     submit: "Enviar reserva",
     sending: "Preparando reserva...",
-    summaryLabel: "Resumo do roteiro",
+    summaryLabel: "Resumo do tour",
     vehicleNote: "Valor por veículo (até 8 passageiros)",
     reassurance1: "Motorista brasileiro particular em veículo executivo",
     reassurance2: "Cancelamento gratuito até 24h antes do passeio",

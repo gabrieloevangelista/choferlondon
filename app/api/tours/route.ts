@@ -2,6 +2,8 @@ import { NextResponse } from "next/server"
 import { getDb, normalizeTourRow } from "@/lib/db"
 import { getFallbackActiveTours } from "@/lib/catalog-fallback"
 
+export const dynamic = "force-dynamic"
+
 export async function GET() {
   try {
     if (!process.env.DATABASE_URL && !process.env.POSTGRES_URL) {

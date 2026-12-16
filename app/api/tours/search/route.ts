@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getDb, normalizeTourRow } from "@/lib/db"
+import { getFallbackActiveTours } from "@/lib/catalog-fallback"
+
+export const dynamic = "force-dynamic"
 
 export async function GET(request: NextRequest) {
   try {
@@ -52,11 +55,19 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(sortedTours)
   } catch (error) {
-    console.error("Erro na API de busca (Neon):", error)
-    return NextResponse.json(
-      { error: "Erro interno do servidor" },
-      { status: 500 },
-    )
+    console.error("Erro na API de busca (Neon, usando fallback):", error)
+    const { searchParams } = new URL(request.url)
+    const query = (searchParams.get("q") || "").trim().toLowerCase()
+    const limit = Math.min(Math.max(parseInt(searchParams.get("limit") || "8", 10) || 8, 1), 50)
+    const filtered = getFallbackActiveTours()
+      .filter(
+        (tour) =>
+          tour.name.toLowerCase().includes(query) ||
+          tour.category.toLowerCase().includes(query) ||
+          tour.description.toLowerCase().includes(query),
+      )
+      .slice(0, limit)
+    return NextResponse.json(filtered)
   }
 }
 
@@ -79,10 +90,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(rows.map((row) => normalizeTourRow(row)))
   } catch (error) {
-    console.error("Erro na API de sugestões (Neon):", error)
-    return NextResponse.json(
-      { error: "Erro interno do servidor" },
-      { status: 500 },
-    )
+    console.error("Erro na API de sugestões (Neon, usando fallback):", error)
+    return NextResponse.json(getFallbackActiveTours().slice(0, 6))
   }
 }

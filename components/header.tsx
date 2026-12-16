@@ -3,14 +3,19 @@
 import { useState, useEffect, useCallback } from "react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
+import dynamic from "next/dynamic"
 import { Search } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { SearchModal } from "./search-modal"
 import { Logo } from "./logo"
 import { WhatsAppIcon } from "./icons/whatsapp-icon"
 import { useLanguage } from "./language-provider"
 import { LOCALES } from "@/lib/i18n"
 import { buildWhatsAppUrl } from "@/lib/contact"
+
+const SearchModal = dynamic(
+  () => import("./search-modal").then((mod) => mod.SearchModal),
+  { ssr: false },
+)
 
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false)
@@ -153,7 +158,9 @@ export function Header() {
         </div>
       </header>
 
-      <SearchModal isOpen={isSearchOpen} onClose={handleSearchClose} />
+      {isSearchOpen && (
+        <SearchModal isOpen={isSearchOpen} onClose={handleSearchClose} />
+      )}
     </>
   )
 }
