@@ -95,7 +95,7 @@ export function HomeClient({ initialTours }: HomeClientProps) {
       <section className="relative min-h-[82dvh] lg:min-h-[86dvh] max-h-[900px] flex flex-col justify-between bg-[#0B1528] overflow-hidden">
         <div className="absolute inset-0">
           <Image
-            src="/images/wembley-stadium.png"
+            src="/images/hero-poster.jpg"
             alt="Chofer em Londres"
             fill
             priority
