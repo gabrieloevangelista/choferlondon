@@ -481,29 +481,29 @@ export default function Transfer() {
 
         {/* Sidebar Info */}
         <aside className="lg:col-span-4 space-y-6">
-          <div className="bg-slate-50 p-6 rounded-xl border border-slate-200">
-            <div className="flex items-center gap-2.5 mb-5">
-              <Plane className="h-5 w-5 text-primary" strokeWidth={1.5} aria-hidden="true" />
-              <h2 className="font-display text-xl font-medium text-[#0B1528]">
+          <div className="cl-glass-card bg-[#0B1528] text-white p-6 sm:p-7">
+            <div className="flex items-center gap-2.5 mb-5 pb-3.5 border-b border-[#B08D57]/35">
+              <Plane className="h-5 w-5 text-[#D4B483]" strokeWidth={1.5} aria-hidden="true" />
+              <h2 className="font-display text-xl font-medium text-white">
                 {t.transferPage.faresTitle}
               </h2>
             </div>
 
-            <ul className="divide-y divide-slate-200">
+            <ul className="divide-y divide-white/15">
               {airports.map((item) => (
                 <li
                   key={item.value}
                   className="flex items-center justify-between py-2.5 text-sm"
                 >
-                  <span className="text-slate-700">{item.label}</span>
-                  <span className="font-semibold text-[#0B1528] tabular-nums">
+                  <span className="text-slate-100">{item.label}</span>
+                  <span className="font-semibold text-[#E5C99B] tabular-nums">
                     £{item.price}
                   </span>
                 </li>
               ))}
             </ul>
 
-            <p className="mt-4 pt-4 border-t border-slate-200 text-xs text-slate-600 leading-relaxed">
+            <p className="mt-4 pt-4 border-t border-white/15 text-xs text-[#E2D4BC]/90 leading-relaxed">
               {t.transferPage.faresNote}
             </p>
           </div>

@@ -102,7 +102,7 @@ export function HomeClient({ initialTours }: HomeClientProps) {
             fetchPriority="high"
             sizes="100vw"
             quality={75}
-            className="object-cover"
+            className="object-cover contrast-[1.06] saturate-[0.92] brightness-[0.97]"
           />
 
           {shouldLoadVideo && (
@@ -110,7 +110,7 @@ export function HomeClient({ initialTours }: HomeClientProps) {
               ref={videoRef}
               src="/0905.mp4"
               className={cn(
-                "absolute inset-0 w-full h-full object-cover transition-opacity duration-700",
+                "absolute inset-0 w-full h-full object-cover contrast-[1.06] saturate-[0.92] brightness-[0.97] transition-opacity duration-700",
                 isVideoReady ? "opacity-100" : "opacity-0",
               )}
               autoPlay
@@ -124,11 +124,7 @@ export function HomeClient({ initialTours }: HomeClientProps) {
 
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#0B1528]/90 via-[#0B1528]/60 to-[#0B1528]/25"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#0B1528]/80 via-transparent to-[#0B1528]/25"
+            className="absolute inset-0 cl-scrim-hero"
           />
         </div>
 
@@ -152,12 +148,12 @@ export function HomeClient({ initialTours }: HomeClientProps) {
         {/* Hero Copy */}
         <div className="relative z-10 container-custom my-auto py-20 lg:py-28">
           <div className="max-w-2xl">
-            <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[#E8D8BA] mb-5">
+            <p className="editorial-kicker-dark mb-5">
               {t.home.heroKicker}
             </p>
             <h1 className="font-display text-4xl sm:text-6xl lg:text-[4.25rem] font-medium text-white tracking-tight leading-[1.04] mb-6">
               {t.home.heroTitlePrefix}{" "}
-              <span className="italic font-normal text-[#E8D8BA]">
+              <span className="italic font-normal text-[#E5C99B]">
                 {t.home.heroTitleItalic}
               </span>
             </h1>
@@ -167,7 +163,7 @@ export function HomeClient({ initialTours }: HomeClientProps) {
             <div className="flex flex-col sm:flex-row gap-3.5">
               <Link
                 href="/tours"
-                className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-7 py-3 rounded-md bg-white text-[#0B1528] text-sm font-medium tracking-[0.03em] hover:bg-slate-100 active:scale-[0.98] transition-all"
+                className="btn-cta-pill"
               >
                 {t.home.heroPrimaryCta}
                 <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
@@ -268,7 +264,7 @@ export function HomeClient({ initialTours }: HomeClientProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   className={cn(
-                    "relative group rounded-lg overflow-hidden bg-[#0B1528] min-h-[360px] sm:min-h-[420px] flex flex-col justify-end p-7 sm:p-9",
+                    "relative group rounded-xl overflow-hidden bg-[#0B1528] border border-[#B08D57]/25 hover:border-[#B08D57]/55 min-h-[360px] sm:min-h-[420px] flex flex-col justify-end p-7 sm:p-9 transition-colors",
                     media.featured ? "md:col-span-7" : "md:col-span-5",
                   )}
                 >
@@ -286,15 +282,11 @@ export function HomeClient({ initialTours }: HomeClientProps) {
                   />
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 z-[1] transition-opacity duration-300"
-                    style={{
-                      background:
-                        "linear-gradient(to top, rgba(11, 21, 40, 0.96) 0%, rgba(11, 21, 40, 0.82) 38%, rgba(11, 21, 40, 0.36) 70%, rgba(11, 21, 40, 0.12) 100%)",
-                    }}
+                    className="absolute inset-0 z-[1] cl-scrim-card transition-opacity duration-300"
                   />
 
                   <div className="relative z-10 max-w-lg">
-                    <p className="text-[11px] font-medium text-[#E8D8BA] uppercase tracking-[0.18em] mb-2.5">
+                    <p className="text-[11px] font-medium text-[#D4B483] uppercase tracking-[0.18em] mb-2.5">
                       {tour.category}
                     </p>
                     <h3 className="font-display text-2xl sm:text-3xl font-medium text-white mb-3">
@@ -370,34 +362,60 @@ export function HomeClient({ initialTours }: HomeClientProps) {
       {/* Bespoke Transfer / Concierge CTA Band */}
       <section className="py-20 lg:py-24 bg-[#0B1528] text-white border-t border-[#B08D57]/30">
         <div className="container-custom">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10">
-            <div className="max-w-2xl space-y-4">
-              <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#E8D8BA]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-7 space-y-5">
+              <p className="editorial-kicker-dark">
                 {t.home.ctaKicker}
               </p>
               <h2 className="font-display text-3xl sm:text-5xl font-medium text-white leading-[1.08]">
                 {t.home.ctaTitle}
               </h2>
-              <p className="text-slate-300 text-base leading-relaxed">
+              <p className="text-slate-300 text-base leading-relaxed max-w-2xl">
                 {t.home.ctaBody}
               </p>
+              <div className="pt-2 flex flex-col sm:flex-row gap-3.5">
+                <Link
+                  href="/transfer"
+                  className="btn-cta-pill"
+                >
+                  {t.home.ctaPrimary}
+                </Link>
+                <a
+                  href={buildWhatsAppUrl(t.home.ctaWhatsappMsg, "Site - Home Faixa CTA")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-6 py-3 rounded-full bg-white/[0.08] border border-white/20 text-white text-sm font-medium hover:bg-white/[0.15] hover:border-[#E5C99B]/60 transition-colors"
+                >
+                  <WhatsAppIcon className="w-[18px] h-[18px] text-[#E5C99B]" />
+                  {t.home.ctaSecondary}
+                </a>
+              </div>
             </div>
-            <div className="flex flex-col sm:flex-row gap-3.5 shrink-0">
-              <Link
-                href="/transfer"
-                className="inline-flex items-center justify-center min-h-[48px] px-6 py-3 rounded-md bg-white text-[#0B1528] text-sm font-medium hover:bg-slate-100 transition-colors"
-              >
-                {t.home.ctaPrimary}
-              </Link>
-              <a
-                href={buildWhatsAppUrl(t.home.ctaWhatsappMsg, "Site - Home Faixa CTA")}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-6 py-3 rounded-md bg-white/[0.08] border border-white/20 text-white text-sm font-medium hover:bg-white/[0.15] hover:border-[#E8D8BA]/60 transition-colors"
-              >
-                <WhatsAppIcon className="w-[18px] h-[18px] text-[#E8D8BA]" />
-                {t.home.ctaSecondary}
-              </a>
+
+            <div className="lg:col-span-5">
+              <div className="cl-glass-card p-6 sm:p-7">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
+                  <div className="flex items-baseline justify-between gap-2 pb-3 border-b border-white/15">
+                    <span className="text-sm font-medium text-slate-100">Heathrow (LHR)</span>
+                    <span className="text-base font-semibold text-[#E5C99B] tabular-nums">£180</span>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2 pb-3 border-b border-white/15">
+                    <span className="text-sm font-medium text-slate-100">Gatwick (LGW)</span>
+                    <span className="text-base font-semibold text-[#E5C99B] tabular-nums">£160</span>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2 pb-3 border-b border-white/15">
+                    <span className="text-sm font-medium text-slate-100">Stansted (STN)</span>
+                    <span className="text-base font-semibold text-[#E5C99B] tabular-nums">£180</span>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2 pb-3 border-b border-white/15">
+                    <span className="text-sm font-medium text-slate-100">Luton &amp; City</span>
+                    <span className="text-base font-semibold text-[#E5C99B] tabular-nums">£150</span>
+                  </div>
+                </div>
+                <p className="mt-4 text-xs text-[#E2D4BC]/90 leading-relaxed">
+                  {t.tourDetail.priceNote}
+                </p>
+              </div>
             </div>
           </div>
         </div>

@@ -164,7 +164,7 @@ export const translations = {
       ctaTitle: "Prepare sua chegada a Londres com antecedência",
       ctaBody:
         "Consulte tarifas fixas para Heathrow, Gatwick, Stansted, Luton e London City ou alinhe um roteiro exclusivo diretamente com nossa equipe.",
-      ctaPrimary: "Calcular transfer",
+      ctaPrimary: "Reservar agora",
       ctaSecondary: "Falar pelo WhatsApp",
       ctaWhatsappMsg:
         "Olá! Gostaria de planejar um transfer privativo ou roteiro personalizado em Londres.",
@@ -496,7 +496,7 @@ export const translations = {
       ctaTitle: "Arrange your arrival in London in advance",
       ctaBody:
         "Check fixed vehicle fares for Heathrow, Gatwick, Stansted, Luton, and London City, or design a private itinerary directly with our team.",
-      ctaPrimary: "Calculate transfer",
+      ctaPrimary: "Book now",
       ctaSecondary: "Message on WhatsApp",
       ctaWhatsappMsg:
         "Hello! I would like to arrange a private airport transfer or tailored London itinerary.",
@@ -828,7 +828,7 @@ export const translations = {
       ctaTitle: "Organiza tu llegada a Londres con antelación",
       ctaBody:
         "Consulta tarifas fijas para Heathrow, Gatwick, Stansted, Luton y London City o diseña un itinerario privado con nuestro equipo.",
-      ctaPrimary: "Calcular traslado",
+      ctaPrimary: "Reservar ahora",
       ctaSecondary: "Hablar por WhatsApp",
       ctaWhatsappMsg:
         "¡Hola! Me gustaría planificar un traslado privado o una ruta a medida en Londres.",
