@@ -172,9 +172,9 @@ export function HomeClient({ initialTours }: HomeClientProps) {
                 href={buildWhatsAppUrl(t.home.heroWhatsapp, "Site - Home Hero")}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-7 py-3 rounded-md bg-[#0B1528]/55 backdrop-blur-sm border border-white/25 text-white text-sm font-medium tracking-[0.03em] hover:bg-white/15 hover:border-[#E8D8BA]/60 active:scale-[0.98] transition-all"
+                className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-7 py-3 rounded-full bg-[#0B1528]/55 backdrop-blur-sm border border-white/25 text-white text-sm font-medium tracking-[0.03em] hover:bg-white/15 hover:border-[#E5C99B]/60 active:scale-[0.98] transition-all"
               >
-                <WhatsAppIcon className="w-[18px] h-[18px] text-[#E8D8BA]" />
+                <WhatsAppIcon className="w-[18px] h-[18px] text-[#E5C99B]" />
                 {t.home.heroSecondaryCta}
               </a>
             </div>
@@ -384,7 +384,7 @@ export function HomeClient({ initialTours }: HomeClientProps) {
                   href={buildWhatsAppUrl(t.home.ctaWhatsappMsg, "Site - Home Faixa CTA")}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-6 py-3 rounded-full bg-white/[0.08] border border-white/20 text-white text-sm font-medium hover:bg-white/[0.15] hover:border-[#E5C99B]/60 transition-colors"
+                  className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-7 py-3 rounded-full bg-white/[0.08] border border-white/20 text-white text-sm font-medium hover:bg-white/[0.15] hover:border-[#E5C99B]/60 active:scale-[0.98] transition-all"
                 >
                   <WhatsAppIcon className="w-[18px] h-[18px] text-[#E5C99B]" />
                   {t.home.ctaSecondary}
