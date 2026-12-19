@@ -243,7 +243,7 @@
   }
 
   .btn-cta-pill {
-    @apply inline-flex items-center justify-center gap-2 min-h-[48px] px-7 py-3 rounded-full bg-white text-[#0B1528] text-sm font-semibold border border-[#B08D57]/35 shadow-[0_14px_36px_rgba(11,21,40,0.45)] hover:bg-slate-100 active:scale-[0.98] transition-all;
+    @apply inline-flex items-center justify-center gap-2 min-h-[48px] px-7 py-3 rounded-md bg-white text-[#0B1528] text-sm font-semibold border border-[#B08D57]/35 shadow-[0_14px_36px_rgba(11,21,40,0.45)] hover:bg-slate-100 active:scale-[0.98] transition-all;
   }
 
   .btn {

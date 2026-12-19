@@ -297,7 +297,7 @@ Usado sobre fotos/vídeos para tabelas de tarifas (`Heathrow £180`), listas de 
 2. **Secondary Royal:** Fundo `#1E40AF`, texto `#FFFFFF`, hover `#1E3A8A`. Usado para ações de confirmação/pagamento.
 3. **Light:** Fundo `#FFFFFF`, borda `1px solid #E2E8F0`, texto `#0F172A`, hover `#F8F9FB`.
 4. **Outline:** Fundo transparente, borda `1px solid #CBD5E1`, texto `#0F172A`, hover borda e texto `#1E40AF`.
-5. **CTA Pill (sobre escuro):** Fundo `#FFFFFF`, texto `#0B1528`, borda `1px solid rgba(176,141,87,0.35)`, raio `9999px`, sombra `0 14px 36px rgba(11,21,40,0.45)`. Texto principal padrão: `"Reservar agora"`.
+5. **CTA Principal (sobre escuro):** Fundo `#FFFFFF`, texto `#0B1528`, borda `1px solid rgba(176,141,87,0.35)`, raio `6px` (`rounded-md`), sombra `0 14px 36px rgba(11,21,40,0.45)`. Texto principal padrão: `"Reservar agora"`.
 - **Acessibilidade obrigatória:** `focus-visible` com `outline: 2px solid #1E40AF; outline-offset: 2px;`. Cursor `pointer` em elementos clicáveis e `not-allowed` em desabilitados.
 
 ### Inputs & Selects
